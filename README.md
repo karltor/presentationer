@@ -6,7 +6,7 @@
 
 ## Fysik i sjuan
 
-Ta fram två böcker, två A4 och likadana mynt eller brickor. Avsätt cirka 35 till 45 minuter efter utdelningen. Låt eleverna först förutsäga, sedan pröva och till sist förklara. Be dem skilja på det de såg vid bron och det programmeraren antog i idrottshallen.
+Öppna index.html#fysik7 för att gå direkt till omslaget. Inga föremål krävs. Pröva hur en tumme ser ut att flytta sig när du växlar öga. Jämför verkliga observationer med modellen av månens bana. Starta, pausa, stäng av gravitationen och starta igen. Stjärnkartan är schematisk. Månbanan är en förenklad tvåkroppsmodell med fixerad jord.
 
 Classroom öppnas i en ny flik. Välj rätt kurs och visa arbetsplanen. Finalen kan köras direkt i presentationen eller importeras via Klistra in JSON i På rätt spår. Använd vardagsfysik.json.
 
@@ -22,6 +22,6 @@ decks.push({
 })
 ```
 
-En bild kan ha en mount-funktion som lägger till interaktivitet och returnerar en funktion för att stoppa ljud och animation när bilden lämnas. Se idrottshall.js.
+En bild kan ha en mount-funktion som lägger till interaktivitet och returnerar en funktion för att stoppa ljud och animation när bilden lämnas. Se bana.js.
 
 Kör `node bygg.cjs` och checka in index.html tillsammans med källorna. Uppdatera även Presentationer.html i karltor/Administrativa-Verktyg med samma innehåll. Testa med `node test.cjs` om Playwright och Chrome finns.
