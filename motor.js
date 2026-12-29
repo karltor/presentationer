@@ -53,8 +53,10 @@ $('screen').onclick=e=>{if(!current||e.target.closest('button,input,select,a,lab
 };
 document.onkeydown=e=>{
  if(!current||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
- if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return;
+ if(e.target.matches('input,select')&&e.key.startsWith('Arrow'))return;
  const fn=({ArrowRight:forward,PageDown:forward,' ':forward,ArrowLeft:previous,PageUp:previous,f:$('full').onclick,e:edit,l:$('notes').onclick})[e.key];
  if(typeof fn==='function'){e.preventDefault();fn()}
 };
-if(location.hash==='#fysik7')start(decks.findIndex(d=>d.id==='fysik7'));else library()
+const [deckId,pageId]=location.hash.slice(1).split('/');
+const openDeck=decks.findIndex(d=>d.id===deckId);
+if(openDeck>=0)start(openDeck,Math.max(0,decks[openDeck].slides.findIndex(s=>s.id===pageId)));else library()

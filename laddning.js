@@ -1,74 +1,103 @@
+function ramp(a,b,t){let r=Math.min(1,Math.max(0,(t-a)/(b-a)));return r*r*(3-2*r)}
 function charge(){
- const data=[['Gem','1 g','7 × 10²⁰ J','0,007',.062,1.4],['Tennisboll','57 g','1,4 × 10²⁴ J','14',.31,2.38],['Elsparkcykel','15 kg','5,6 × 10²⁷ J','56 000',.96,4.35]];
- stage('<select aria-label="Föremål" id="object">'+data.map((a,i)=>'<option value="'+i+'">'+a[0]+' · '+a[1]+'</option>').join('')+'</select><button class="primary" id="strip">Ta bort elektronerna</button><button id="pause" disabled>Pausa</button><button id="restart">Återställ</button>');
- let k;try{k=studio(0xe5f2f6)}catch{
- $('caption').textContent='3D kräver WebGL. Välj föremål och visa energin.';
- $('strip').onclick=()=>{$('caption').textContent=data[+$('object').value][2]};$('restart').onclick=()=>charge();return
+ const data=[['Gem','1 g','7 × 10²⁰ J','0,007',.048],['Tennisboll','57 g','1,4 × 10²⁴ J','14',.164],['Elsparkcykel','15 kg','5,6 × 10²⁷ J','56 000',.464]];
+ stage('<select aria-label="Föremål" id="object">'+data.map((a,i)=>'<option value="'+i+'">'+a[0]+' · '+a[1]+'</option>').join('')+'</select><button class="primary" id="strip">Ta bort elektronerna</button><button id="pause" disabled>Pausa</button><button id="detail" disabled>Närbild</button><button id="paths" disabled>Visa banor</button><button id="restart">Återställ</button>');
+ const root=$('stage'),txt=$('caption'),seek=document.createElement('div');
+ root.classList.add('impact');
+ seek.innerHTML='<div id="phase"></div><input id="seek" aria-label="Tid i tankeexperimentet" type="range" min="0" max="16" step=".01" value="0">';
+ seek.id='scrub';root.after(seek);
+ let kit;
+ try{kit=studio(0xe4f0f3)}catch{
+   txt.textContent='3D kräver WebGL. Välj föremål för att visa energin.';
+   $('strip').onclick=()=>{txt.textContent=data[+$('object').value][2]};
+   $('restart').onclick=()=>render();return
  }
- const {T,scene,camera,mesh,group,ball,run,v}=k;
- const items=models(k),world=planet(k),boom=group(world,0,0,1.003);
- const basic=(color,opacity=1)=>new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});
- const heat=document.createElement('canvas');heat.width=heat.height=256;
- const cx=heat.getContext('2d'),glow=cx.createRadialGradient(128,128,0,128,128,128);
- ['#fffefa','#ffffbe','#ffb52dc9','#ff540066','#ff320000'].forEach((col,i)=>glow.addColorStop([0,.15,.37,.61,1][i],col));
- cx.fillStyle=glow;cx.fillRect(0,0,256,256);
- const fire=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(heat),blending:T.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false}));
- fire.renderOrder=10;boom.add(fire);
- let rings=[0,1,2].map(()=>mesh(boom,new T.RingGeometry(.98,1,128),basic(0xffb335),0,0,0));
- const flash=ball(boom,1,basic(0xff6022),0,0,0),core=ball(boom,1,basic(0xffef99),0,0,0);
- const points=(n,size,color,parent)=>{
- let a=new Float32Array(n*3),geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(a,3));
- let obj=new T.Points(geo,new T.PointsMaterial({color,size,transparent:true,depthWrite:false}));obj.frustumCulled=false;parent.add(obj);return obj};
- const ions=points(540,.037,0xe73909,scene),jets=points(1200,.016,0xffae33,boom);
- const clouds=group(),blue=new T.MeshBasicMaterial({color:0x0071c4}),minus=new T.MeshBasicMaterial({color:0xffffff});
- const dots=Array.from({length:42},()=>{let q=group(clouds);ball(q,.061,blue,0,0,0);k.box(q,.076,.014,.006,minus,0,0,.061);return q});
- const pluses=group();
- for(let i=0;i<12;i++){
- const a=i*2.4,h=(i+.5)/6-1,r=1.09*Math.sqrt(1-h*h);
- const q=group(pluses,r*Math.sin(a),1.09*h,r*Math.cos(a));
- ball(q,.083,new T.MeshBasicMaterial({color:0xc2380e}),0,0,0);
- for(let j=0;j<2;j++)k.box(q,.10,.018,.01,minus,0,0,.082).rotation.z=j*Math.PI/2
+ let seed=460533;
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const {scene,camera,renderer,T,run}=kit;
+ renderer.setPixelRatio(Math.min(1.35,devicePixelRatio));
+ const clock={t:{value:0},radius:{value:0},excavate:{value:0},blast:{value:0}};
+ const objects=models(kit),atoms=atomicInterior(kit,objects,rand);
+ const noise=plasmaNoise(T,rand),earth=earthScene(kit,noise,clock),fire=eruption(kit,earth.surface,noise,clock,rand);
+ const fly=ejecta(kit,earth.surface,rand);
+ const starPos=[],starColors=[];
+ for(let i=0;i<1760;i++){
+   let x=rand(),s=.16+.72*x**6;
+   starPos.push((rand()-.5)*122,(rand()-.5)*53,-46-rand()*12);starColors.push(s*.86,s*.92,s)
  }
- let index=1,t=0,active=false,paused=false,angle=0;
- const stageText=$('caption'),scale=document.createElement('div');scale.id='scale';$('stage').append(scale);
- const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
- function reset(){index=+$('object').value;t=0;active=paused=false;$('pause').disabled=true;$('pause').textContent='Pausa';$('strip').textContent='Ta bort elektronerna';stageText.innerHTML='';stageText.dataset.last='';scale.textContent='';angle=0}
+ const sg=new T.BufferGeometry();
+ sg.setAttribute('position',new T.Float32BufferAttribute(starPos,3));sg.setAttribute('color',new T.Float32BufferAttribute(starColors,3));
+ const stars=new T.Points(sg,new T.PointsMaterial({vertexColors:true,transparent:true,size:.068,depthWrite:false}));
+ scene.add(stars);
+ const shade=document.createElement('div');shade.id='skyfade';root.append(shade);
+ const foot=document.createElement('div');foot.id='warning';root.append(foot);
+ let highlight=false,demo=0;
+ let t=0,playing=false,selected=1,now=0,near=false,zoom=0,pan=0,tilt=0,drag=null;
+ function control(){
+   $('pause').disabled=t===0&&!playing;$('pause').textContent=playing||t===0?'Pausa':'Fortsätt';
+   $('strip').textContent=playing||t>0?'Spela igen':'Ta bort elektronerna';
+   $('paths').textContent=highlight?'Till utbrottet':'Visa banor';
+   $('detail').textContent=near?'Hela jorden':'Närbild';
+ }
+ function reset(){
+   selected=+$('object').value;t=0;playing=false;highlight=false;pan=tilt=zoom=0;near=false;
+   $('seek').value=0;control()
+ }
  $('object').value=1;$('object').onchange=reset;$('restart').onclick=reset;
- $('strip').onclick=()=>{reset();active=true;$('pause').disabled=false;$('strip').textContent='Spela igen'};
- $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Fortsätt':'Pausa'};
+ $('strip').onclick=()=>{reset();playing=true;control()};
+ $('pause').onclick=()=>{playing=!playing;control()};
+ $('seek').oninput=e=>{t=+e.target.value;playing=false;highlight=false;if(t<8){near=false;pan=tilt=zoom=0}control()};
+ $('paths').onclick=()=>{highlight=!highlight;near=false;pan=tilt=zoom=0;demo=0;playing=true;control()};
+ $('detail').onclick=()=>{near=!near;pan=tilt=0;control()};
+ root.onpointerdown=e=>{if(t<8)return;drag=[e.clientX,e.clientY,pan,tilt];root.setPointerCapture(e.pointerId)};
+ root.onpointermove=e=>{if(drag){pan=drag[2]+(e.clientX-drag[0])*.005;tilt=drag[3]+(e.clientY-drag[1])*.005}};
+ root.onpointerup=root.onpointercancel=()=>{drag=null};
  reset();
- function caption(html){if(stageText.dataset.last!==html){stageText.innerHTML=html;stageText.dataset.last=html}}
- return run(dt=>{
- if(!paused){if(active)t+=dt;angle+=dt*.51}
- const [name,mass,energy,ratio,radius,end]=data[index];
- const out=smooth((t-.35)/1.9),burst=smooth((t-2.16)/.88),zoom=smooth((t-2.58)/3.3),p=clamp((t-3.18)/3.8);
- items.forEach((item,i)=>{item.visible=i===index&&t<2.48;item.rotation.y=Math.sin(angle)*.76;item.scale.setScalar(1-burst)});
- pluses.visible=t>1.3&&t<2.6;pluses.scale.setScalar(.9+burst*4);clouds.visible=t<2.35;ions.visible=t>.5&&t<3.12;world.visible=t>=2.62;
- if(!world.visible){
- scene.background.set(0xe5f2f6);camera.position.set(0,.15,4.8);camera.lookAt(0,0,0);
- caption(!active?'':t<1.6?'Elektronerna lämnar föremålet':t<2.25?'Positiva laddningar blir kvar':'Kärnorna stöter bort varandra');
- dots.forEach((d,i)=>{let h=(i+.5)/dots.length*2-1,a=i*2.4+angle+jitter(i)*out,r=(1.34+.3*jitter(i))*(1+out*(2+jitter(i)));d.position.set(r*Math.sqrt(1-h*h)*Math.cos(a),r*h,r*Math.sqrt(1-h*h)*Math.sin(a));d.scale.setScalar(.87+.25*out)});
- const pos=ions.geometry.attributes.position;
- for(let i=0;i<pos.count;i++){
- let h=(i+.5)/pos.count*2-1,a=i*2.4+angle,r=(.58+.58*jitter(i))*(1+burst*4),d=r*Math.sqrt(1-h*h);
- pos.setXYZ(i,d*Math.sin(a),h*r,d*Math.cos(a))
- }pos.needsUpdate=true;ions.material.opacity=out;return
- }
- ions.visible=false;
- scene.background.copy(new T.Color(0xe5f2f6)).lerp(new T.Color(0x102641),smooth((t-2.62)/.7));
- camera.position.set(0,0,1.11+(end-1.11)*zoom);camera.lookAt(0,0,0);
- world.rotation.x=.044*(end-1)*zoom;world.rotation.y=.076*(end-1)*zoom;
- const r=radius*(.035+.965*(1-(1-p)**3));
- fire.scale.setScalar(r*(2.3-.9*p));fire.material.opacity=1-.18*p;flash.scale.setScalar(r*.64);flash.material.opacity=.85-.61*p;
- core.scale.setScalar(r*.42);core.material.opacity=.96-.46*p;
- rings.forEach((a,i)=>{const u=(.75+.16*i)*r;a.position.z=Math.sqrt(1-Math.min(.99,u*u))-1;a.scale.setScalar(u);a.material.opacity=.94-.32*p});
- const pos=jets.geometry.attributes.position;
- jets.material.size=.026*radius;
- for(let i=0;i<pos.count;i++){let a=i*2.4,j=jitter(i),d=r*(.25+j)*(.92+.4*jitter(i+3));pos.setXYZ(i,d*Math.sin(a),d*Math.cos(a),r*(.15+jitter(i+1))*(1-.5*j)-d*d*.27)}
- pos.needsUpdate=true;
- caption(t<5.4?'Energin i det elektriska fältet':name+' · '+energy+'<br><b>≈ '+ratio+' × Chicxulub</b>');
- scale.textContent='Illustration • ingen beräknad skaderadie';
- if(t>7){$('pause').disabled=true;paused=true}
- })
- function jitter(i){return .5+.5*Math.sin(i*173.37)}
+ const light=new T.Color(0xe1eff3),dark=new T.Color(0x040d20);
+ const stop=run(dt=>{
+   if(playing||t===0)now+=dt;
+   if(playing){if(highlight)demo=(demo+dt*.43)%6.8;else t+=dt}
+   const [name,mass,energy,ratio,r]=data[selected];
+   const galaxy=t>=5.3,unfold=ramp(5.5,10.65,t),impact=t-5.3;
+   clock.t.value=t;clock.radius.value=r;
+   clock.excavate.value=ramp(5.3,6.65,t);
+   clock.blast.value=ramp(0,.35,impact)*(1-ramp(.55,3.8,impact));
+   scene.background.copy(light).lerp(dark,ramp(3.96,5.25,t));
+   if(!drag)$('seek').value=Math.min(t,16);
+   $('detail').disabled=t<8||highlight;$('paths').disabled=t<8;
+   root.classList.toggle('draggable',t>=8);
+   stars.visible=earth.system.visible=galaxy;
+   stars.material.opacity=.46*unfold;
+   const phase=highlight?'Tre exempel på banor':t===0?'':t<1.46?'Inuti materialet':t<3.96?'Elektronerna lämnar föremålet':t<4.64?'Bara positiva laddningar kvar':t<5.3?'Kärnorna stöter bort varandra':t<7.7?'Material kastas ut':t<10.7?'Flykthastighet vid jordytan ≈ 11,2 km/s':t<13?'En del faller tillbaka':'Efteråt';
+   if($('phase').textContent!==phase)$('phase').textContent=phase;
+   let cap=highlight?'<div class="key"><div>Faller tillbaka</div><div>Flyr · 13,1 km/s vid start</div><div>Omlopp efter extra knuff</div></div>':t>=10.7?name+' · '+energy+'<br><b>≈ '+ratio+' × Chicxulub</b>':'';
+   if(txt.dataset.html!==cap){txt.innerHTML=cap;txt.dataset.html=cap}
+   let note=galaxy?'Illustration · överdrivna storlekar':t>0?'Förstorade laddningar':'';
+   if(foot.textContent!==note)foot.textContent=note;
+   shade.style.opacity=(ramp(5.04,5.32,t)*(1-ramp(5.33,5.76,t))).toFixed(3);
+   let turn=.32*Math.sin((now-t)*.63+t*.67);
+   atoms(t,selected,turn);
+   if(!galaxy){
+     camera.position.set(0,.12,4.52-.41*ramp(0,1.3,t)+.53*ramp(4.4,5.2,t));
+     camera.lookAt(0,0,0);return
+   }
+   zoom+=((near?1:0)-zoom)*(1-Math.exp(-dt*5.2));
+   let retreat=ramp(5.31,7.36,t),pull=ramp(6.18,10.7,t);
+   let dist=1+r*(2.5+3.9*retreat)+.17*retreat;
+   let wide=3.96+selected*.14;
+   let distance=dist*(1-pull)+wide*pull;
+   let close=1+r*4.7;
+   distance+=(close-distance)*zoom;
+   camera.position.set(0,0,distance);
+   camera.lookAt(0,0,0);
+   let drift=.09*Math.sin(Math.max(t-12,0)*.24);
+   earth.system.rotation.set((.31+drift)*pull*(1-zoom)+.13*r*zoom+tilt,
+      (-1.33+.68*ramp(10.65,15.6,t)+drift)*pull*(1-zoom)-.99*r*zoom+pan,-.18*unfold);
+   if(highlight){
+      camera.position.z=4.94;earth.system.rotation.set(.16+tilt,-.49+pan,-.18);
+      clock.excavate.value=1;clock.blast.value=0;clock.t.value=16
+   }
+   fire(highlight?16:t,r);fly(t,r,highlight,demo)
+ });
+ return ()=>{stop();earth.dispose();noise.dispose()}
 }

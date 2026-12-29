@@ -2,5 +2,5 @@ const fs=require('node:fs');
 process.chdir(__dirname);
 const read=f=>fs.readFileSync(f,'utf8');
 const lessons=fs.readdirSync('.').filter(f=>f.endsWith('.lektion.js')).sort().map(f=>'{\n'+read(f)+'\n}').join('\n');
-const html=read('mall.html').replace('</style>',()=>(read('sim.css')+read('ljus.css')+read('scen.css').replace('/*LAB*/','data:image/webp;base64,'+read('labb.base64'))).replace('/*ART*/','data:image/webp;base64,'+read('omslag.base64'))+'</style>').replace('/*ENGINE*/',()=>read('motor.js')).replace('/*LESSONS*/',()=>['studio.js','backe.js','karta.js','foremal.js','laddning.js','pulka.js'].map(read).join('\n')+'\n'+read('rymd.js')+'\n'+read('bana.js')+'\n'+lessons);
+const html=read('mall.html').replace('</style>',()=>(read('sim.css')+read('ljus.css')+read('scen.css').replace('/*LAB*/','data:image/webp;base64,'+read('labb.base64'))).replace('/*ART*/','data:image/webp;base64,'+read('omslag.base64'))+'</style>').replace('/*ENGINE*/',()=>read('motor.js')).replace('/*LESSONS*/',()=>['studio.js','backe.js','foremal.js','material.js','planet.js','eld.js','fragment.js','laddning.js','pulka.js'].map(read).join('\n')+'\n'+read('rymd.js')+'\n'+read('bana.js')+'\n'+lessons);
 fs.writeFileSync('index.html',html);

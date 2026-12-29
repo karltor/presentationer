@@ -18,4 +18,12 @@ Kör node bygg.cjs och node test.cjs med Playwright och Chrome installerade. Upp
 
 ## 3D
 
-Three.js r160 (MIT) ligger i three.min.js och måste ligga bredvid HTML-filen i båda repona. Kustlinjerna i karta.js bygger på Natural Earth 1:110m Land (public domain). Kör node simtest.cjs för de tre föremålen. Energin är en klassisk uppskattning av fältenergi för ett jämnt laddat klot. Utbrottets utseende, rörelser och kameravinklar är pedagogiska illustrationer. Ingen skadeberäkning eller prognos för omloppsbanor görs.
+Three.js r160 (MIT) ligger i three.min.js. Både three.min.js och jorddata.js ska ligga bredvid HTML-filen i båda repona. Jordens kartor använder [Three.js r160, examples/textures/planets](https://github.com/mrdoob/three.js/tree/r160/examples/textures/planets) med earth_atmos_2048.jpg, earth_clouds_1024.png och earth_specular_2048.jpg i WebP-format.
+
+[Öppna tankeexperimentet](https://karltor.github.io/Administrativa-Verktyg/Presentationer.html#fysik7/elektron). Kör node simtest.cjs för att testa alla tre föremålen.
+
+Elektronerna placeras i föremålens material. Symboler, kratrar, stenarnas storlek och antal är illustrationer. Energin är en klassisk uppskattning av fältenergi för ett jämnt laddat klot. Den används för jämförelsen i bild och förutsäger ingen skaderadie.
+
+Fragmentens banor beräknas i ett förenklat gravitationsfält utan luftmotstånd. Hastigheter och utkastvinklar är valda exempel. Rörelserna beräknas med steglängden 0,012 i enheter där jordradien och jordens gravitationsparameter är ett. Ett extra antaget hastighetsbyte ovanför jordytan ger en cirkelbana i det rosa exemplet. Utan den extra ändringen träffar ett bundet utkast från marken i regel jorden igen. Tidsskalan varierar genom förloppet.
+
+Underlag för jordens gravitationsparameter och flykthastighet finns i [NASA Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html).
