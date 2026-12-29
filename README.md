@@ -1,27 +1,17 @@
 # Presentationer
 
-[Öppna lektionsbiblioteket](https://karltor.github.io/Administrativa-Verktyg/Presentationer.html)
+[Öppna biblioteket](https://karltor.github.io/Administrativa-Verktyg/Presentationer.html)
 
-Öppna index.html direkt i en webbläsare. Piltangenter och Page Up och Page Down bläddrar. Lärarstödet visas på samma skärm som presentationen.
+Öppna index.html#fysik7 för lektion 1. Visa verktyg genom att föra pekaren till överkanten. E öppnar redigering, F helskärm och L lärarstöd. Ändringar sparas lokalt per bild i den aktuella webbläsaren på samma webbplats. Ange egen Classroom-länk på bilden Classroom.
 
-## Fysik i sjuan
+På rätt spår startar Vardagsfysik i en ny flik. Spelpaketet på karltor/On-Track heter vardagsfysik.json. Vid ändringar av frågorna uppdateras även kopian här.
 
-Öppna index.html#fysik7 för att gå direkt till omslaget. Inga föremål krävs. Pröva hur en tumme ser ut att flytta sig när du växlar öga. Jämför verkliga observationer med modellen av månens bana. Starta, pausa, stäng av gravitationen och starta igen. Stjärnkartan är schematisk. Månbanan är en förenklad tvåkroppsmodell med fixerad jord.
+## Nya lektioner
 
-Classroom öppnas i en ny flik. Välj rätt kurs och visa arbetsplanen. Finalen kan köras direkt i presentationen eller importeras via Klistra in JSON i På rätt spår. Använd vardagsfysik.json.
-
-## Fler presentationer
-
-Lägg en ny fil med ändelsen .lektion.js i roten. Varje fil körs i ett eget block och registrerar en presentation. Exempel:
+Skapa en fil med ändelsen .lektion.js i roten. Ge lektion och bilder stabila unika id:n. Lägg enkel text i title, text och note. För simuleringar använder du mount(s) och returnerar en funktion för att stoppa ljud och animeringar.
 
 ```js
-decks.push({
-  subject: 'Teknik', grade: '9', duration: '10 min',
-  title: 'Tekniska system', info: 'Från kran till avlopp',
-  slides: [{tag:'Start', title:'Vart tar vattnet vägen?', html:'<aside>Rita din idé.</aside>', note:'Jämför två skisser.'}]
-})
+decks.push({id:'teknik9',subject:'Teknik',grade:'9',title:'Tekniska system',info:'Vatten',duration:'10 min',slides:[{id:'start',title:'Vart tar vattnet vägen?',text:'Rita din idé.',note:'Jämför två skisser.'}]})
 ```
 
-En bild kan ha en mount-funktion som lägger till interaktivitet och returnerar en funktion för att stoppa ljud och animation när bilden lämnas. Se bana.js.
-
-Kör `node bygg.cjs` och checka in index.html tillsammans med källorna. Uppdatera även Presentationer.html i karltor/Administrativa-Verktyg med samma innehåll. Testa med `node test.cjs` om Playwright och Chrome finns.
+Kör node bygg.cjs och node test.cjs med Playwright och Chrome installerade. Uppdatera index.html och samma innehåll i karltor/Administrativa-Verktyg/Presentationer.html.
