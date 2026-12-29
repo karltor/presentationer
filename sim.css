@@ -1,0 +1,8 @@
+.present section:has(#stage) h2{font-size:min(4vw,6.6vh);margin:.1em auto .35em}
+#stage{width:100%;height:67vh;overflow:hidden;border-radius:1em;position:relative;background:#e6f4f9}
+#stage canvas{display:block;width:100%;height:100%}
+#caption,#scale{position:absolute;z-index:1;left:2%;top:4%;padding:.46em .8em;border-radius:.65em;background:#fffdf5f2;font-weight:650;font-size:min(2vw,3.8vh);text-align:left;color:#112943;max-width:95%}
+#caption:empty,#scale:empty{display:none}
+#caption b{font-size:1.05em;letter-spacing:0;text-transform:none}
+#scale{top:auto;bottom:3%;font-size:min(1.45vw,2.7vh)}
+#body .sim{margin:2vh 0 0;font-size:min(1.65vw,3vh)}#body .sim input[type=range]{width:11vw}

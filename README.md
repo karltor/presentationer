@@ -15,3 +15,7 @@ decks.push({id:'teknik9',subject:'Teknik',grade:'9',title:'Tekniska system',info
 ```
 
 Kör node bygg.cjs och node test.cjs med Playwright och Chrome installerade. Uppdatera index.html och samma innehåll i karltor/Administrativa-Verktyg/Presentationer.html.
+
+## 3D
+
+Three.js r160 (MIT) ligger i three.min.js och måste ligga bredvid HTML-filen i båda repona. Kustlinjerna i karta.js bygger på Natural Earth 1:110m Land (public domain). Kör node simtest.cjs för de tre föremålen. Energin är en klassisk uppskattning av fältenergi för ett jämnt laddat klot. Utbrottets utseende, rörelser och kameravinklar är pedagogiska illustrationer. Ingen skadeberäkning eller prognos för omloppsbanor görs.
