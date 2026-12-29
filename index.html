@@ -17,8 +17,6 @@
 #placeNames[hidden]{display:none}
 #body #stage.impact~.row.sim{font-size:min(1.37vw,2.77vh);gap:.52em}
 #body #stage.impact~.row.sim button{padding:.68em .85em}
-#stage.impact.compare~.row #object,#stage.impact.compare~.row #paths,#stage.impact.compare~.row #detail{display:none}
-#compare{background:#bee6de;color:#104447}
 #warning{position:absolute;bottom:2.6%;right:1.6%;font-size:min(1.35vw,2.4vh);background:#fffaf0ed;color:#10273c;border-radius:.45em;padding:.35em .7em;pointer-events:none}
 #warning:empty{display:none}
 #scrub{height:6vh;display:flex;align-items:center;gap:1.5em}
@@ -60,6 +58,22 @@ body.present{margin:0;overflow:hidden}
 .labs figure:nth-child(2) div{background-position:center}.labs figure:nth-child(3) div{background-position:right}
 #body .launch{font-size:min(3vw,5vh);margin-top:5vh;display:inline-block}
 @media(max-aspect-ratio:1/1){.cover{background-size:100% auto;background-repeat:no-repeat}.present header{font-size:13px}}
+
+body:not(.present){background:#f0f2f5;font-size:14px}
+body:not(.present) main{width:100%;padding:10px}
+body:not(.present) header{display:none}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-bottom:2px solid #cdd6df;padding-bottom:8px;margin-bottom:10px}
+.tools h1{font-size:23px;margin:0 auto 0 0}
+.tools input,.tools select{background:white;border:1px solid #c9d4df;padding:7px 10px;border-radius:6px;font-weight:500}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));align-items:start;gap:10px}
+#results article{padding:0;margin:0;border:1px solid #c8d4dd;border-radius:8px;overflow:hidden;background:white}
+#results h2{margin:0;padding:9px 11px;background:#d6eae9;display:flex;justify-content:space-between;font-size:16px;letter-spacing:0;color:#104447}
+.entry{display:flex;align-items:center;border-top:1px solid #e1e6eb;padding-right:6px}
+.entry button:first-child{flex:1;background:transparent;text-align:left;padding:9px 10px}
+.entry:hover{background:#edf6fb}
+.entry strong{display:block;color:#112a42}
+.entry span{font-size:12px;color:#516677;font-weight:500}
+.entry .last{border-radius:5px;font-size:12px;padding:5px 8px}
 </style>
 <main><header><button id="home">◫ &nbsp; Presentationer</button><div class="row"><button id="edit">Redigera</button><button id="notes">Lärarstöd</button><button id="full">Helskärm</button></div></header>
 <div id="screen"></div><footer id="nav"><button id="back">← Tillbaka</button><button class="primary" id="next">Nästa →</button></footer><span id="count"></span></main>
@@ -415,7 +429,6 @@ function swedishMap(kit,noise,root){
    }
    c.restore()
  }
- const names=['Gem','Tennisboll','Elsparkcykel'];
  function draw(t,i,compare){
    const alpha=ramp(4.56,5.24,t)*(1-ramp(24.6,26.8,t));
    card.visible=alpha>0;canvas.hidden=!card.visible;
@@ -428,22 +441,12 @@ function swedishMap(kit,noise,root){
    const u=Math.min(1,Math.max(0,(t-8.8)/16.5));
    const phase=Math.pow(1-Math.pow(1-u,1.23),1.27);
    const widths=[76,319,830].map(v=>v*phase);
-   const framing=Math.min(2370,Math.max(1,3*h/w)*2.65*widths[2]);
-   const height=compare?Math.min(2370,Math.max(540,1150*h/w,framing)):
-     Math.min(5100*h/w,Math.max(2.3*widths[i],152+225*ramp(6.6,10.05,t)+194*ramp(11,17,t)+225*ramp(17,21.5,t)+410*ramp(21.3,25.9,t)));
+   const height=     Math.min(5100*h/w,Math.max(2.3*widths[i],152+225*ramp(6.6,10.05,t)+194*ramp(11,17,t)+225*ramp(17,21.5,t)+410*ramp(21.3,25.9,t)));
    uniforms.opacity.value=alpha;uniforms.tick.value=t;
    uniforms.split.value=+compare;uniforms.choice.value=i;
    uniforms.wide.value=w/h;uniforms.scale.value=height;
    uniforms.radii.value.set(...widths);
-   if(compare){
-     for(let j=0;j<3;j++){
-       labels(w*j/3,0,w/3,h,height,widths[j],true);
-       c.save();c.textAlign='center';c.textBaseline='middle';
-       c.font='bold '+Math.min(h*.061,w*.018)+'px "Segoe UI",sans-serif';
-       c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#102039';c.fillStyle='white';
-       c.strokeText(names[j],w*(j+.5)/3,26);c.fillText(names[j],w*(j+.5)/3,26);c.restore();
-     }
-   }else labels(0,0,w,h,height,widths[i],false)
+   labels(0,0,w,h,height,widths[i],false)
  }
  return {draw,dispose:()=>tex.dispose()}
 }
@@ -800,7 +803,7 @@ function ejecta(kit,surface,rand){
 function ramp(a,b,t){let r=Math.min(1,Math.max(0,(t-a)/(b-a)));return r*r*(3-2*r)}
 function charge(){
  const data=[['Gem','1 g','7 × 10²⁰ J','0,007',.048],['Tennisboll','57 g','1,4 × 10²⁴ J','14',.164],['Elsparkcykel','15 kg','5,6 × 10²⁷ J','56 000',.464]];
- stage('<select aria-label="Föremål" id="object">'+data.map((a,i)=>'<option value="'+i+'">'+a[0]+' · '+a[1]+'</option>').join('')+'</select><button class="primary" id="strip">Ta bort elektronerna</button><button id="pause" disabled>Pausa</button><button id="detail" disabled>Närbild</button><button id="paths" disabled>Visa banor</button><button id="compare">Jämför</button><button id="restart">Återställ</button>');
+ stage('<select aria-label="Föremål" id="object">'+data.map((a,i)=>'<option value="'+i+'">'+a[0]+' · '+a[1]+'</option>').join('')+'</select><button class="primary" id="strip">Ta bort elektronerna</button><button id="pause" disabled>Pausa</button><button id="restart">Återställ</button>');
  const root=$('stage'),txt=$('caption'),seek=document.createElement('div');
  root.classList.add('impact');
  seek.innerHTML='<div id="phase"></div><input id="seek" aria-label="Tid i tankeexperimentet" type="range" min="0" max="40" step=".01" value="0">';
@@ -830,48 +833,27 @@ function charge(){
  scene.add(stars);
  const atlas=swedishMap(kit,noise,root);
  const foot=document.createElement('div');foot.id='warning';root.append(foot);
- let beforeCompare;
- let highlight=false,demo=0,compare=false,elapsed=0,wheel=0,target=0;
+ let elapsed=0,wheel=0,target=0;
  function zoomReset(){wheel=target=0}
- function compareMode(on){
-   compare=on;root.classList.toggle('compare',on);
-   $('seek').min=on?7.4:0;$('seek').max=on?24:40;
-   $('object').disabled=on;$('compare').textContent=on?'Tillbaka':'Jämför';
- }
- let t=0,playing=false,selected=1,now=0,near=false,zoom=0,pan=0,tilt=0,drag=null;
+ let t=0,playing=false,selected=1,now=0,pan=0,tilt=0,drag=null;
  function control(){
-   $('pause').disabled=elapsed===0&&!playing||compare&&elapsed>=24;
+   $('pause').disabled=elapsed===0&&!playing;
    $('pause').textContent=playing||elapsed===0?'Pausa':'Fortsätt';
    $('strip').textContent=playing||elapsed>0?'Spela igen':'Ta bort elektronerna';
-   $('paths').textContent=highlight?'Till utbrottet':'Visa banor';
-   $('detail').textContent=near?'Hela jorden':'Närbild';
  }
  function reset(){
-   selected=+$('object').value;zoomReset();compareMode(false);elapsed=t=0;playing=false;highlight=false;pan=tilt=zoom=0;near=false;
+   selected=+$('object').value;zoomReset();elapsed=t=0;playing=false;pan=tilt=0;
    $('seek').value=0;control()
  }
  $('object').value=1;$('object').onchange=reset;$('restart').onclick=reset;
- $('strip').onclick=()=>{if(compare){elapsed=7.4}else reset();playing=true;control()};
- $('compare').onclick=()=>{
-   if(compare){
-     compareMode(false);
-     ({elapsed,pan,tilt,near,zoom,highlight,demo,wheel,target,playing}=beforeCompare);
-     $('seek').value=Math.min(40,elapsed);
-   }else{
-     beforeCompare={elapsed,pan,tilt,near,zoom,highlight,demo,wheel,target,playing};
-     reset();compareMode(true);elapsed=7.4;playing=true;
-   }
-   control()
- };
+ $('strip').onclick=()=>{reset();playing=true;control()};
  $('pause').onclick=()=>{playing=!playing;control()};
- $('seek').oninput=e=>{elapsed=+e.target.value;playing=false;highlight=false;if(elapsed<28.42){near=false;pan=tilt=zoom=0;zoomReset()}control()};
- $('paths').onclick=()=>{zoomReset();highlight=!highlight;near=false;pan=tilt=zoom=0;demo=0;playing=true;control()};
- $('detail').onclick=()=>{zoomReset();near=!near;pan=tilt=0;control()};
+ $('seek').oninput=e=>{elapsed=+e.target.value;playing=false;if(elapsed<28.42){pan=tilt=0;zoomReset()}control()};
  root.addEventListener('wheel',e=>{
-   if(elapsed<28.42||compare||e.ctrlKey)return;
+   if(elapsed<28.42||e.ctrlKey)return;
    e.preventDefault();
    const amount=e.deltaY*(e.deltaMode===1?22:e.deltaMode===2?400:1);
-   const h=highlight?3.94:near?data[selected][4]*4.7:2.96+selected*.14;
+   const h=2.96+selected*.14;
    target=Math.max(Math.log(.105/h),Math.min(Math.log(7/h),target+Math.max(-.34,Math.min(.34,amount*.00165))));
  },{passive:false});
  root.onpointerdown=e=>{if(elapsed<28.42)return;drag=[e.clientX,e.clientY,pan,tilt];root.setPointerCapture(e.pointerId)};
@@ -881,11 +863,7 @@ function charge(){
  const light=new T.Color(0xe1eff3),dark=new T.Color(0x040d20);
  const stop=run(dt=>{
    if(playing||t===0||elapsed>=39)now+=dt;
-   if(playing){
-     if(highlight)demo=(demo+dt*.43)%6.8;
-     else elapsed+=dt;
-     if(compare&&elapsed>=24){elapsed=24;playing=false;control()}
-   }
+   if(playing)elapsed+=dt;
    t=elapsed<5.3?elapsed:elapsed<24.5?5.3:elapsed<40?5.3+(elapsed-24.5)*10.7/15.5:16+elapsed-40;
    clock.magma.value=now;
    wheel+=(target-wheel)*(1-Math.exp(-dt*11));
@@ -895,44 +873,37 @@ function charge(){
    clock.excavate.value=ramp(5.3,6.65,t);
    clock.blast.value=.24*ramp(0,.35,impact)*(1-ramp(.55,3.8,impact));
    scene.background.copy(light).lerp(dark,ramp(3.96,5.25,t));
-   $('seek').value=compare?elapsed:Math.min(elapsed,40);
-   $('detail').disabled=t<8||highlight;$('paths').disabled=t<8;
+   $('seek').value=Math.min(elapsed,40);
    root.classList.toggle('draggable',t>=8);
    stars.visible=earth.system.visible=galaxy;
    stars.material.opacity=.46*unfold;
-   const phase=compare?'Samma skala':elapsed>=4.96&&elapsed<25.5?(elapsed<8.8?'Linköping':name+' · slowmotion'):highlight?'Tre exempel på banor':t===0?'':t<1.46?'Inuti materialet':t<3.96?'Elektronerna lämnar föremålet':t<4.64?'Bara positiva laddningar kvar':t<5.3?'Kärnorna stöter bort varandra':t<7.7?'Material kastas ut':t<10.7?'Flykthastighet vid jordytan ≈ 11,2 km/s':t<13?'En del faller tillbaka':'Efteråt';
+   const phase=elapsed>=4.96&&elapsed<25.5?(elapsed<8.8?'Linköping':name+' · slowmotion'):t===0?'':t<1.46?'Inuti materialet':t<3.96?'Elektronerna lämnar föremålet':t<4.64?'Bara positiva laddningar kvar':t<5.3?'Kärnorna stöter bort varandra':t<7.7?'Material kastas ut':t<10.7?'Flykthastighet vid jordytan ≈ 11,2 km/s':t<13?'En del faller tillbaka':'Efteråt';
    if($('phase').textContent!==phase)$('phase').textContent=phase;
-   let cap=highlight?'<div class="key"><div>Faller tillbaka</div><div>Flyr · 13,1 km/s vid start</div><div>Omlopp efter extra knuff</div></div>':t>=10.7?name+' · '+energy+'<br><b>≈ '+ratio+' × Chicxulub</b>':'';
+   let cap=t>=10.7?name+' · '+energy+'<br><b>≈ '+ratio+' × Chicxulub</b>':'';
    if(txt.dataset.html!==cap){txt.innerHTML=cap;txt.dataset.html=cap}
    let note=elapsed>5.1&&elapsed<26.5?'Illustration · inte realtid':galaxy?'Illustration · överdrivna storlekar':t>0?'Förstorade laddningar':'';
    if(foot.textContent!==note)foot.textContent=note;
-   atlas.draw(elapsed,selected,compare);
+   atlas.draw(elapsed,selected,false);
    let turn=.32*Math.sin((now-t)*.63+t*.67);
    atoms(elapsed,selected,turn);
    if(!galaxy){
      camera.position.set(0,.12,4.52-.41*ramp(0,1.3,t)+.53*ramp(4.4,5.2,t));
      camera.lookAt(0,0,0);return
    }
-   zoom+=((near?1:0)-zoom)*(1-Math.exp(-dt*5.2));
    let retreat=ramp(5.31,7.36,t),pull=ramp(6.18,10.7,t);
    let dist=1.27+(r*4.2+.22)*retreat;
    let wide=3.96+selected*.14;
    let distance=dist*(1-pull)+wide*pull;
-   let close=1+r*4.7;
-   distance+=(close-distance)*zoom;
    camera.position.set(0,0,distance);
    camera.lookAt(0,0,0);
    let drift=.09*Math.sin(Math.max(t-12,0)*.24);
    // As the camera closes in, keep the crater in view. User rotation stays additive.
-   const focus=Math.max(zoom,ramp(.06,1.56,-wheel));
-   earth.system.rotation.set((.31+drift)*pull*(1-focus)+.13*r*zoom*(1-focus*.65)+tilt,
-      (-1.33+.68*ramp(10.65,15.6,t)+drift)*pull*(1-focus)-.32*r*zoom+pan,-.18*unfold);
-   if(highlight){
-      camera.position.z=4.94;earth.system.rotation.set(.16+tilt,-.49+pan,-.18);
-      clock.excavate.value=1;clock.blast.value=0;clock.t.value=16
-   }
+   const focus=ramp(.06,1.56,-wheel);
+   earth.system.rotation.set((.31+drift)*pull*(1-focus)+tilt,
+      (-1.33+.68*ramp(10.65,15.6,t)+drift)*pull*(1-focus)+pan,-.18*unfold);
+
    camera.position.z=1+Math.max(.105,Math.min(7,(camera.position.z-1)*Math.exp(wheel)));
-   fire(highlight?16:t,r);fly(t,r,highlight,demo)
+   fire(t,r);fly(t,r,false,0)
  });
  return ()=>{stop();atlas.dispose();earth.dispose();noise.dispose()}
 }
@@ -978,7 +949,7 @@ function sky(){
  $('body').innerHTML=`<svg id="sky" viewBox="0 0 1100 490" aria-label="Stjärnkarta med Karlavagnen och Polstjärnan">
  <defs><radialGradient id="halo"><stop stop-color="#f8a542"/><stop offset="1" stop-color="#f8a542" stop-opacity="0"/></radialGradient></defs>
  <g fill="none" stroke="#ccdae1" stroke-dasharray="4 7">${[130,280,390,520].map(r=>'<circle cx="280" cy="175" r="'+r+'"/>').join('')}</g>
- <path d="M0 448Q120 426 280 448T640 445T1100 448V490H0Z" fill="#cadeda"/><path d="M280 192V441" stroke="#006059" stroke-width="4" stroke-dasharray="9 7"/><path d="M267 425L280 445 293 425" fill="#006059"/><text x="280" y="482" text-anchor="middle" fill="#064e50" font-size="32">NORR</text><g id="stars"></g><text x="114" y="115" font-size="32" fill="#133956">Polstjärnan</text>
+ <path d="M0 448Q120 426 280 448T640 445T1100 448V490H0Z" fill="#cadeda"/><path d="M275 443V222" stroke="#006059" stroke-width="4" stroke-dasharray="9 7"/><path d="M262 226L275 199 288 226" fill="#006059"/><text x="184" y="184" text-anchor="end" fill="#064e50" font-size="32">NORR</text><g id="stars"></g><text x="114" y="115" font-size="32" fill="#133956">Polstjärnan</text>
  <text x="630" y="77" font-size="32" fill="#133956">Karlavagnen</text></svg>
  <div class="row"><button id="point">Visa vägen</button><button id="turn">Spola fram tiden</button></div>`;
  const catalog=[[11.03,56.38],[11.06,61.75],[12.257,57.03],[11.897,53.69],[12.9,55.96],[13.398,54.925],[13.792,49.31],[2.53,89.26]];
@@ -1032,6 +1003,7 @@ function orbit(){
 }
 
 {
+let classroomTab, classroomUrl;
 const slides=[
 {id:'start',kind:'poster',title:'Fysik',sub:'Världens Äldsta Vetenskap',note:'Ta närvaro. Vad kunde människor undersöka långt innan det fanns laboratorier?',mount(s){$('body').innerHTML='<div class="cover"><h1>'+esc(s.title)+'</h1><span>'+esc(s.sub)+'</span></div>'}},
 {id:'himmel',note:'Följ Merak genom Dubhe mot Polstjärnan. Följ sedan lodlinjen till horisonten. Hur kan vi kontrollera det på riktigt?',mount:sky},
@@ -1043,8 +1015,18 @@ const slides=[
 {id:'av',title:'Vad händer om vi stänger av fysiken?',text:'',note:'Vilken naturlag skulle ni helst slippa i fem minuter?'},
 {id:'mane',title:'Vart tar månen vägen?',note:'Pausa. Låt alla peka. Stäng av gravitationen och fortsätt. En modell visar vad vi räknar med. Hur kan vi pröva den? Storlekarna är överdrivna.',mount:orbit},
 {id:'is',title:'Kan vi stanna i tid?',note:'Bromsen börjar verka vid den röda linjen. Prova sedan utan friktion. Jämför samma startfart. I modellen försummar vi luftmotstånd och antar konstant bromskraft när friktionen är på.',mount:slope},
-{id:'elektron',title:'Vad händer om alla elektroner försvinner?',note:'Låt klassen välja föremål. Vem tror att det knappt skulle märkas? Pausa när bara plusladdningarna är kvar. Varifrån kommer energin?\n\nAtt skilja laddningarna åt kräver enormt arbete. Vi tänker oss att elektronerna flyttas oändligt långt bort. Klassisk modell av ett jämnt laddat klot, U = 3kQ²/(5R). Gem 1 g, radie 1,5 cm. Boll 57 g, 3,35 cm. Elsparkcykel 15 kg, 50 cm. Antagen andel protoner bland nukleonerna är 0,465, 0,54 och 0,50. Form och sammansättning är grovt förenklade.\n\nChicxulub ≈ 10²³ J enligt Morgan m.fl., Nature Reviews Earth & Environment (2022), doi 10.1038/s43017-022-00283-y. Vid så extrema fält brister den klassiska modellen. Laddning skulle neutraliseras. Krater och mängd utkastat material är illustrativa. På kartan har vi saktat ner förloppet. Glöden och den ljusa ringen visar en tänkt utveckling. Ljus, het gas och en tryckvåg når inte fram samtidigt. Varken tider eller gränser på kartan är beräknade.\n\nPausa när ni ser Linköping. Vad tror ni händer härnäst? Jämför visar alla tre föremålen med samma tid och kartskala. Dra i tidsreglaget för att stanna upp. Vrid jorden med musen och zooma med scrollhjulet. Visa banor följer tre exempel i jordens gravitation utan luftmotstånd. Färgerna visar återfall, flykt och omlopp. Flykthastigheten vid jordytan är cirka 11,2 km/s. För en bestående cirkelbana ger vi ett fragment en extra hastighetsändring högt över marken. Vi antar den, vi förutspår den inte.',mount:charge},
-{id:'class',title:'Classroom',text:'Öppna arbetsplanen',url:'https://classroom.google.com/',note:'Tryck E och klistra in kursens eller arbetsplanens länk. Visa var materialet finns.',mount(s){const a=document.createElement('a');a.textContent=s.text;a.className='launch primary';a.href=s.url.startsWith('https://')?s.url:'https://classroom.google.com/';a.target='_blank';a.rel='noopener';$('body').append(a)}},
+{id:'elektron',title:'Vad händer om alla elektroner försvinner?',note:'Låt klassen välja föremål. Vem tror att det knappt skulle märkas? Pausa när bara plusladdningarna är kvar. Varifrån kommer energin?\n\nAtt skilja laddningarna åt kräver enormt arbete. Vi tänker oss att elektronerna flyttas oändligt långt bort. Klassisk modell av ett jämnt laddat klot, U = 3kQ²/(5R). Gem 1 g, radie 1,5 cm. Boll 57 g, 3,35 cm. Elsparkcykel 15 kg, 50 cm. Antagen andel protoner bland nukleonerna är 0,465, 0,54 och 0,50. Form och sammansättning är grovt förenklade.\n\nChicxulub ≈ 10²³ J enligt Morgan m.fl., Nature Reviews Earth & Environment (2022), doi 10.1038/s43017-022-00283-y. Vid så extrema fält brister den klassiska modellen. Laddning skulle neutraliseras. Krater och mängd utkastat material är illustrativa. På kartan har vi saktat ner förloppet. Glöden och den ljusa ringen visar en tänkt utveckling. Ljus, het gas och en tryckvåg når inte fram samtidigt. Varken tider eller gränser på kartan är beräknade.\n\nPausa när ni ser Linköping. Vad tror ni händer härnäst? Dra i tidsreglaget för att stanna upp. Vrid jorden med musen och zooma med scrollhjulet. Flykthastigheten vid jordytan är cirka 11,2 km/s.',mount:charge},
+{id:'class',title:'Classroom',text:'Öppna Classroom',url:'https://classroom.google.com/',note:'Visa flödet, hur du lägger upp uppgifter och var arbetsplanen finns. Tryck E för att ändra kurslänken.',mount(s){const a=document.createElement('a');a.textContent=s.text==='Öppna arbetsplanen'?'Öppna Classroom':s.text;a.className='launch primary';a.href=s.url.startsWith('https://')?s.url:'https://classroom.google.com/';a.target='_blank';a.rel='noopener';
+ if(a.origin==='https://classroom.google.com'){
+   a.id='classroom';
+   a.onclick=e=>{
+     if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;
+     if(classroomUrl===a.href&&classroomTab&&!classroomTab.closed){e.preventDefault();classroomTab.focus();return}
+     const win=window.open('about:blank','_blank');
+     if(win){e.preventDefault();win.opener=null;win.location.replace(a.href);classroomTab=win;classroomUrl=a.href}
+   }
+ }
+ $('body').append(a)}},
 {id:'plan',title:'Första terminen',one:'Ellära',two:'Värmelära',three:'Akustik',note:'Vad vill ni testa själva?',mount(s){$('body').innerHTML='<div class="labs">'+[s.one,s.two,s.three].map(t=>'<figure><div></div><figcaption>'+esc(t)+'</figcaption></figure>').join('')+'</div>'}},
 {id:'spel',title:'På rätt spår',text:'Starta Vardagsfysik',note:'Lobbyn öppnas i en ny flik. Gå tillbaka hit efter spelet.',mount(s){
  $('body').innerHTML='<button class="launch primary" id="launch">'+esc(s.text)+'</button>';
@@ -1059,12 +1041,21 @@ decks.push({id:'fysik7',subject:'Fysik',grade:'7',title:'Fysik - Världens Älds
 }
 
 function library(){
- cleanup();document.body.classList.remove('present');current=null;$('nav').hidden=true;$('nav').style.display='none';$('notes').hidden=true;
- $('screen').innerHTML='<section><small>Lektionsbibliotek</small><h1>Presentationer</h1><div class="row"><input id="query" type="search" placeholder="Sök på ämne, titel eller årskurs" aria-label="Sök"><select id="subject" aria-label="Ämne"><option value="">Alla ämnen</option>'+[...new Set(decks.map(d=>d.subject))].sort().map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="results"></div></section>';
+ cleanup();cleanup=()=>{};document.body.classList.remove('present');current=null;$('nav').style.display='none';
+ const list=k=>[...new Set(decks.map(d=>String(d[k])))].sort((a,b)=>a.localeCompare(b,'sv',{numeric:true})).map(s=>'<option>'+esc(s)+'</option>').join('');
+ $('screen').innerHTML='<div class="tools"><h1>Presentationer</h1><input id="query" type="search" placeholder="Sök presentation…" aria-label="Sök"><select id="subject" aria-label="Ämne"><option value="">Alla ämnen</option>'+list('subject')+'</select><select id="grade" aria-label="Årskurs"><option value="">Alla årskurser</option>'+list('grade')+'</select></div><div id="results"></div>';
  function filter(){
- $('results').innerHTML=decks.map((d,k)=> (!$('subject').value||$('subject').value===d.subject)&&[d.subject,d.title,d.grade].join(' ').toLowerCase().includes($('query').value.toLowerCase().trim())?
- `<article><b>${d.subject} · Åk ${d.grade} · ${d.duration}</b><h2>${d.title}</h2><p>${d.info}</p><div class="row"><button class="primary" onclick="start(${k})">Starta →</button>${d.final!=null?`<button onclick="start(${k},${d.final})">Till finalen</button>`:''}</div></article>`:'').join('')||'<p>Ingen träff.</p>'}
- $('query').oninput=$('subject').onchange=filter;filter()
+   const groups=new Map();
+   decks.forEach((d,k)=>{
+     if(['subject','grade'].some(id=>$(id).value&&$(id).value!==String(d[id])))return;
+     const key=d.subject+' · Åk '+d.grade;
+     if(![key,d.title,d.info,d.duration].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))return;
+     if(!groups.has(key))groups.set(key,[]);
+     groups.get(key).push(`<div class="entry"><button onclick="start(${k})"><strong>${esc(d.title)}</strong><span>${esc(d.duration)} · ${d.slides.length} bilder</span></button>${d.final!=null?`<button class="last" onclick="start(${k},${d.final})">Final</button>`:''}</div>`)
+   });
+   $('results').innerHTML=[...groups].sort(([a],[b])=>a.localeCompare(b,'sv',{numeric:true})).map(([key,rows])=>'<article><h2>'+esc(key)+'<span>'+rows.length+'</span></h2>'+rows.join('')+'</article>').join('')||'<p>Ingen träff.</p>'
+ }
+ $('query').oninput=$('subject').onchange=$('grade').onchange=filter;filter()
 }
 let current,i=0,cleanup=()=>{},action,undo;
 const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

@@ -13,12 +13,21 @@ const decks=[], $=id=>document.getElementById(id);
  /*LESSONS*/
 
 function library(){
- cleanup();document.body.classList.remove('present');current=null;$('nav').hidden=true;$('nav').style.display='none';$('notes').hidden=true;
- $('screen').innerHTML='<section><small>Lektionsbibliotek</small><h1>Presentationer</h1><div class="row"><input id="query" type="search" placeholder="Sök på ämne, titel eller årskurs" aria-label="Sök"><select id="subject" aria-label="Ämne"><option value="">Alla ämnen</option>'+[...new Set(decks.map(d=>d.subject))].sort().map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="results"></div></section>';
+ cleanup();cleanup=()=>{};document.body.classList.remove('present');current=null;$('nav').style.display='none';
+ const list=k=>[...new Set(decks.map(d=>String(d[k])))].sort((a,b)=>a.localeCompare(b,'sv',{numeric:true})).map(s=>'<option>'+esc(s)+'</option>').join('');
+ $('screen').innerHTML='<div class="tools"><h1>Presentationer</h1><input id="query" type="search" placeholder="Sök presentation…" aria-label="Sök"><select id="subject" aria-label="Ämne"><option value="">Alla ämnen</option>'+list('subject')+'</select><select id="grade" aria-label="Årskurs"><option value="">Alla årskurser</option>'+list('grade')+'</select></div><div id="results"></div>';
  function filter(){
- $('results').innerHTML=decks.map((d,k)=> (!$('subject').value||$('subject').value===d.subject)&&[d.subject,d.title,d.grade].join(' ').toLowerCase().includes($('query').value.toLowerCase().trim())?
- `<article><b>${d.subject} · Åk ${d.grade} · ${d.duration}</b><h2>${d.title}</h2><p>${d.info}</p><div class="row"><button class="primary" onclick="start(${k})">Starta →</button>${d.final!=null?`<button onclick="start(${k},${d.final})">Till finalen</button>`:''}</div></article>`:'').join('')||'<p>Ingen träff.</p>'}
- $('query').oninput=$('subject').onchange=filter;filter()
+   const groups=new Map();
+   decks.forEach((d,k)=>{
+     if(['subject','grade'].some(id=>$(id).value&&$(id).value!==String(d[id])))return;
+     const key=d.subject+' · Åk '+d.grade;
+     if(![key,d.title,d.info,d.duration].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))return;
+     if(!groups.has(key))groups.set(key,[]);
+     groups.get(key).push(`<div class="entry"><button onclick="start(${k})"><strong>${esc(d.title)}</strong><span>${esc(d.duration)} · ${d.slides.length} bilder</span></button>${d.final!=null?`<button class="last" onclick="start(${k},${d.final})">Final</button>`:''}</div>`)
+   });
+   $('results').innerHTML=[...groups].sort(([a],[b])=>a.localeCompare(b,'sv',{numeric:true})).map(([key,rows])=>'<article><h2>'+esc(key)+'<span>'+rows.length+'</span></h2>'+rows.join('')+'</article>').join('')||'<p>Ingen träff.</p>'
+ }
+ $('query').oninput=$('subject').onchange=$('grade').onchange=filter;filter()
 }
 /*ENGINE*/
 </script></html>

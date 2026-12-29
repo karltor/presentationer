@@ -25,12 +25,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#pause');await snap('first');await p.click('#pause');
   await p.waitForFunction(()=>+document.getElementById('seek').value===40,null,{timeout:175000});
   await snap('end');await setTime(11.04);
-  await p.click('#compare');
-  await setTime(14);assert.equal(await p.innerText('#phase'),'Samma skala');
-  assert(await p.isVisible('#placeNames'));assert(!await p.isVisible('#object'));
-  await snap('compare');await setTime(24);await snap('all');
-  await p.click('#compare');assert(await p.isVisible('#object'));
-  assert.equal(await p.getAttribute('#seek','max'),'40');assert.equal(await p.inputValue('#seek'),'11.04');
+  assert.equal(await p.locator('#compare,#detail,#paths').count(),0);
   for(const n of [0,1,2]){
     await p.selectOption('#object',''+n);
     await setTime(1.3);await snap('inside'+n);
@@ -47,9 +42,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     const closeZ=await height();await snap('zoom'+n);
     await p.mouse.wheel(0,420);
     await p.waitForFunction(z=>window.cameraHeight>z+.05,closeZ);
-    await p.click('#detail');await p.waitForTimeout(1400);await snap('detail'+n);
-    await p.click('#paths');await p.waitForSelector('.key');await snap('paths'+n);
-    await p.click('#pause');await p.mouse.move(620,248);await p.mouse.down();await p.mouse.move(670,270);await p.mouse.up();
+    await p.mouse.move(620,248);await p.mouse.down();await p.mouse.move(670,270);await p.mouse.up();
     await p.click('#restart');assert.equal(await p.inputValue('#seek'),'0');
   }
   assert.deepEqual(errors,[]);

@@ -2,7 +2,7 @@ function sky(){
  $('body').innerHTML=`<svg id="sky" viewBox="0 0 1100 490" aria-label="Stjärnkarta med Karlavagnen och Polstjärnan">
  <defs><radialGradient id="halo"><stop stop-color="#f8a542"/><stop offset="1" stop-color="#f8a542" stop-opacity="0"/></radialGradient></defs>
  <g fill="none" stroke="#ccdae1" stroke-dasharray="4 7">${[130,280,390,520].map(r=>'<circle cx="280" cy="175" r="'+r+'"/>').join('')}</g>
- <path d="M0 448Q120 426 280 448T640 445T1100 448V490H0Z" fill="#cadeda"/><path d="M280 192V441" stroke="#006059" stroke-width="4" stroke-dasharray="9 7"/><path d="M267 425L280 445 293 425" fill="#006059"/><text x="280" y="482" text-anchor="middle" fill="#064e50" font-size="32">NORR</text><g id="stars"></g><text x="114" y="115" font-size="32" fill="#133956">Polstjärnan</text>
+ <path d="M0 448Q120 426 280 448T640 445T1100 448V490H0Z" fill="#cadeda"/><path d="M275 443V222" stroke="#006059" stroke-width="4" stroke-dasharray="9 7"/><path d="M262 226L275 199 288 226" fill="#006059"/><text x="184" y="184" text-anchor="end" fill="#064e50" font-size="32">NORR</text><g id="stars"></g><text x="114" y="115" font-size="32" fill="#133956">Polstjärnan</text>
  <text x="630" y="77" font-size="32" fill="#133956">Karlavagnen</text></svg>
  <div class="row"><button id="point">Visa vägen</button><button id="turn">Spola fram tiden</button></div>`;
  const catalog=[[11.03,56.38],[11.06,61.75],[12.257,57.03],[11.897,53.69],[12.9,55.96],[13.398,54.925],[13.792,49.31],[2.53,89.26]];

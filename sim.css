@@ -12,8 +12,6 @@
 #placeNames[hidden]{display:none}
 #body #stage.impact~.row.sim{font-size:min(1.37vw,2.77vh);gap:.52em}
 #body #stage.impact~.row.sim button{padding:.68em .85em}
-#stage.impact.compare~.row #object,#stage.impact.compare~.row #paths,#stage.impact.compare~.row #detail{display:none}
-#compare{background:#bee6de;color:#104447}
 #warning{position:absolute;bottom:2.6%;right:1.6%;font-size:min(1.35vw,2.4vh);background:#fffaf0ed;color:#10273c;border-radius:.45em;padding:.35em .7em;pointer-events:none}
 #warning:empty{display:none}
 #scrub{height:6vh;display:flex;align-items:center;gap:1.5em}

@@ -30,6 +30,10 @@ Underlag för jordens gravitationsparameter och flykthastighet finns i [NASA Ear
 
 ## Sverigekartan
 
-Efter laddningarna visas Linköping med omgivningar. Den animerade glöden och ringen är illustrationer med utdragen tid. De visar inga beräknade ankomsttider eller skadeområden. Jämför visar de tre exemplen på samma kartskala och tidslinje. Tillbaka återgår till samma läge i uppspelningen. I rymdvyn går det att dra för att rotera och använda mushjulet för att zooma. Närbild återställer riktningen mot kratern.
+Efter laddningarna visas Linköping med omgivningar. Den animerade glöden och ringen är illustrationer med utdragen tid. De visar inga beräknade ankomsttider eller skadeområden. I rymdvyn går det att dra för att rotera och använda mushjulet för att zooma.
 
 Kustlinjer och sjöar kommer från [Natural Earth](https://www.naturalearthdata.com/), Land 1:50m och Lakes 1:10m, public domain. Orternas koordinater kommer från [svenska-stader](https://github.com/sphrak/svenska-stader), Copyright 2019 Niclas Kron. Ett urval har projicerats med Linköping som centrum och avrundats för kartan. Se [licensen för ortsdata](LICENSE-ortsdata.txt). Kartan ligger i sverigedata.js och ritas lokalt av region.js utan nätanrop.
+
+## Classroom
+
+Knappen återanvänder fliken som öppnats av presentationen så länge Chrome tillåter det. För att även växla till manuellt öppnade Classroom-flikar finns ett valfritt tillägg i classroom. Packa upp [classroom.zip](https://karltor.github.io/Administrativa-Verktyg/classroom.zip). Öppna chrome://extensions, slå på utvecklarläget och välj Läs in okomprimerat. Välj mappen med manifest.json och ladda om presentationen. Tillägget prioriterar en matchande länk, sedan senast använda Classroom-flik. Det lämnar innehållet i befintliga flikar orört.

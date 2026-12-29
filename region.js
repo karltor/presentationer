@@ -95,7 +95,6 @@ function swedishMap(kit,noise,root){
    }
    c.restore()
  }
- const names=['Gem','Tennisboll','Elsparkcykel'];
  function draw(t,i,compare){
    const alpha=ramp(4.56,5.24,t)*(1-ramp(24.6,26.8,t));
    card.visible=alpha>0;canvas.hidden=!card.visible;
@@ -108,22 +107,12 @@ function swedishMap(kit,noise,root){
    const u=Math.min(1,Math.max(0,(t-8.8)/16.5));
    const phase=Math.pow(1-Math.pow(1-u,1.23),1.27);
    const widths=[76,319,830].map(v=>v*phase);
-   const framing=Math.min(2370,Math.max(1,3*h/w)*2.65*widths[2]);
-   const height=compare?Math.min(2370,Math.max(540,1150*h/w,framing)):
-     Math.min(5100*h/w,Math.max(2.3*widths[i],152+225*ramp(6.6,10.05,t)+194*ramp(11,17,t)+225*ramp(17,21.5,t)+410*ramp(21.3,25.9,t)));
+   const height=     Math.min(5100*h/w,Math.max(2.3*widths[i],152+225*ramp(6.6,10.05,t)+194*ramp(11,17,t)+225*ramp(17,21.5,t)+410*ramp(21.3,25.9,t)));
    uniforms.opacity.value=alpha;uniforms.tick.value=t;
    uniforms.split.value=+compare;uniforms.choice.value=i;
    uniforms.wide.value=w/h;uniforms.scale.value=height;
    uniforms.radii.value.set(...widths);
-   if(compare){
-     for(let j=0;j<3;j++){
-       labels(w*j/3,0,w/3,h,height,widths[j],true);
-       c.save();c.textAlign='center';c.textBaseline='middle';
-       c.font='bold '+Math.min(h*.061,w*.018)+'px "Segoe UI",sans-serif';
-       c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#102039';c.fillStyle='white';
-       c.strokeText(names[j],w*(j+.5)/3,26);c.fillText(names[j],w*(j+.5)/3,26);c.restore();
-     }
-   }else labels(0,0,w,h,height,widths[i],false)
+   labels(0,0,w,h,height,widths[i],false)
  }
  return {draw,dispose:()=>tex.dispose()}
 }

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Classroom för Karls presentationer",
+  "version": "1.0",
+  "host_permissions": [
+    "https://classroom.google.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://karltor.github.io/Administrativa-Verktyg/Presentationer.html*",
+        "https://karltor.github.io/presentationer/*"
+      ],
+      "js": [
+        "click.js"
+      ]
+    }
+  ]
+}
