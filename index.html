@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karls presentationer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10152b;color:#f5f4ec;font:500 clamp(16px,1.5vw,25px)/1.35 system-ui}main{width:min(92%,1450px);margin:auto;padding:1.5vh 0}header,footer,.row{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}header,footer{justify-content:space-between}footer{margin-top:1.5vh}button,a,input,select{font:inherit;border:0;border-radius:12px;padding:.62em 1em;color:inherit;background:#283152;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#465279}button:focus-visible,a:focus-visible{outline:4px solid white}button:disabled{opacity:.42;cursor:default}.primary,.primary:hover{color:#10152b;background:#c5f96c;font-weight:750}.primary:hover{background:#e2ffac}small,b{font-size:.8em;color:#bbf575;font-weight:750;letter-spacing:.11em;text-transform:uppercase}h1,h2{letter-spacing:-.045em;line-height:1.04;margin:.38em 0}h1{font-size:clamp(42px,min(7.5vw,11vh),135px);max-width:15em}h2{font-size:clamp(30px,min(4.3vw,6.6vh),85px)}p{max-width:52em;color:#c5cde4}section{display:flex;flex-direction:column;justify-content:center;min-height:70vh}article{padding:1.5em 0;border-top:1px solid #495072;margin-top:1.5em}strong{color:#c5f96c}svg{display:block;width:100%;max-height:38vh;margin:1vh auto 2vh}aside{font-size:1.25em;max-width:40em;margin:1em 0}progress{width:100%;height:5px;accent-color:#c5f96c}input{width:min(100%,24em);cursor:text}.clue{font-size:clamp(27px,3.8vw,70px);line-height:1.2;max-width:25em;letter-spacing:-.03em}dialog{background:#202948;border:0;border-radius:20px;color:white;max-width:min(90%,800px)}dialog::backdrop{background:#090e22cc}#count{font-variant-numeric:tabular-nums}label{display:flex;align-items:center;gap:.5em}input[type=range]{width:8em;accent-color:#c5f96c;padding:0} @media(max-width:750px){section{min-height:60vh}button,a{padding:.55em .7em}svg{max-height:36vh}}
+</style>
+<main><header><button id="home">◫ &nbsp; Presentationer</button><div class="row"><button id="notes">Lärarstöd</button><button id="full">Helskärm</button></div></header>
+<div id="screen"></div><footer id="nav"><button id="back">← Tillbaka</button><span id="count"></span><button class="primary" id="next">Nästa →</button></footer></main>
+<dialog id="guide"><b>Lärarstöd · syns på projektorn</b><p id="help"></p><form method="dialog"><button>Stäng</button></form></dialog>
+<script>
+const decks=[], $=id=>document.getElementById(id);
+const game={"title":"Fysik 7 • Vad är jag?","boards":[{"answer":"Mikrovågsugn","clues":["Jag använder släktingar till de vågor som bär din wifi-signal.","En tallrik kan vara sval när det som ligger på den är hett.","Det finns ett metallnät i mitt fönster.","Hos mig kan gårdagens pasta snurra ett par varv.","Jag står ofta på köksbänken och piper när maten är varm."]},{"answer":"Glasögon","clues":["Jag ändrar riktningen på ljus som redan är på väg mot dig.","Två personer som byter med varandra kan båda få det sämre.","Jag kan göra texten längst bak i klassrummet tydligare.","Jag kan imma igen när du kommer in från kylan.","Jag vilar på näsan och har ofta två skalmar bakom öronen."]},{"answer":"Cykel","clues":["Om marken blev helt friktionsfri skulle mina bromsar kunna fungera perfekt och ändå inte få stopp på mig.","Jag kan stå helt stilla medan min bakre del snurrar, om du lyfter mig lite.","En kedja flyttar ofta kraften från mitten av mig till bakhjulet.","Du kan ändra hur tungt det är att trampa genom att växla.","Jag har styre, sadel och två hjul. Glöm inte hjälmen!"]},{"answer":"Hörlurar","clues":["Inuti mig finns små delar som rör sig fram och tillbaka tusentals gånger i sekunden när jag spelar en hög ton.","Vissa av oss skapar ljud för att göra det tystare.","Jag brukar ha en högerdel och en vänsterdel.","Jag kan låta hela bussen slippa din spellista.","Du sätter mig i eller över öronen för att lyssna på musik."]},{"answer":"Kylskåp","clues":["Jag gör faktiskt köket lite varmare när jag arbetar.","Min uppgift är att flytta värme från en plats till en annan.","Jag brukar surra en stund och sedan ta paus.","Om dörren står öppen länge får jag jobba extra hårt.","Mjölken står ofta hos mig, några grader över noll."]},{"answer":"Ficklampa","clues":["Jag fungerar även när hela kvarteret har strömavbrott.","Med mig kan du få din hand att se jättestor ut på väggen.","Du ser tydligare var min stråle går om det är dimma.","Jag har ofta batterier och en lysdiod.","Du håller mig i handen för att lysa upp en mörk stig."]}]};
+ function hall(type,slide){
+ const sound=type===2;
+ $('body').innerHTML=`<svg viewBox="0 0 1120 310" role="img" aria-label="Idrottshall med boll, glidande puck, klocka och resultattavla">
+ <defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#324775"/><stop offset="1" stop-color="#54749b"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d89962"/><stop offset="1" stop-color="#ffce88"/></linearGradient>
+ <pattern id="bars" width="32" height="210" patternUnits="userSpaceOnUse"><path d="M1 0V210" stroke="#799abb" opacity=".27"/></pattern></defs>
+ <g id="room"><rect width="1120" height="310" rx="18" fill="url(#wall)"/><path fill="url(#bars)" d="M0 0H1120V210H0Z"/>
+ <path fill="url(#floor)" d="M0 210H1120V296Q1120 310 1106 310H14Q0 310 0 296Z"/>
+ <path d="M0 210H1120M0 240H1120M0 282H1120M130 210L0 310M350 210L283 310M770 210L837 310M990 210L1120 310" stroke="#ab6849" opacity=".5" fill="none"/>
+ <g stroke="#fff4cc" stroke-width="4" fill="none"><ellipse cx="560" cy="260" rx="146" ry="33"/><path d="M560 210V310M0 225H1120"/></g>
+ <path d="M0 204H1120" stroke="#18284e" stroke-width="12"/>
+ <g fill="#bee1f4" stroke="#1b2c52" stroke-width="7"><path d="M53 40H248V156H53Z M150 40V156 M53 98H248"/><path d="M872 40H1067V156H872Z M970 40V156 M872 98H1067"/></g>
+ <path d="M56 126L135 75L216 153H56ZM876 154L1002 68L1063 117V154Z" fill="#699bab"/>
+ <rect x="441" y="39" width="238" height="100" rx="10" fill="#15203e" stroke="#8293bf" stroke-width="4"/>
+ <g id="power"><path d="M90 10H350M430 10H690M770 10H1030" stroke="#fffbcf" stroke-width="12"/>
+ <text x="560" y="110" text-anchor="middle" fill="#c5f96c" font-family="monospace" font-size="63" font-weight="bold">07:00</text></g>
+ <g transform="translate(769 96)"><circle r="33" fill="#162745"/><circle r="27" fill="#f35f54"/><circle r="6" fill="#fff1cd"/><g id="waves" stroke="#ffe998" stroke-width="5" fill="none"><path d="M39 -22Q55 0 39 22M51 -32Q75 0 51 32"/></g></g>
+ <g id="ball"><circle r="21" fill="#ff793d" stroke="#512e32" stroke-width="3"/><path d="M0 -21V21M-21 0H21M-14 -15Q0 0 -14 15M14 -15Q0 0 14 15" stroke="#512e32" stroke-width="2.5" fill="none"/></g>
+ <g id="puck"><rect x="-32" y="-13" width="64" height="17" rx="7" fill="#111a33"/><ellipse cy="-12" rx="32" ry="7" fill="#435271"/><ellipse cy="-12" rx="18" ry="4" fill="#c5f96c"/></g></g></svg>
+ <div class="row"><button id="switch" class="primary"></button><button id="play" ${type===4?"hidden":""}>${['Knuffa pucken','Släpp bollen','Ring i klockan','Testa tavlan','Titta igen'][type]}</button>
+ ${type===0?'<label>Fart <input id="speed" type="range" min="0.5" max="1.5" step="0.25" value="1"></label>':''}</div><p id="result" aria-live="polite"></p>`;
+ let off=false,frame,ctx;
+ function reset(){
+ cancelAnimationFrame(frame);$('ball').setAttribute('transform',type===1?'translate(334 47)':'translate(334 211)');
+ $('puck').setAttribute('transform','translate(76 273)');$('waves').style.opacity=0;
+ $('power').style.opacity=off&&type===3?0:1;$('room').style.opacity=off&&type===4?0:1;
+ $('switch').textContent=(off?'Slå på ':'Stäng av ')+slide[0];
+ $('result').textContent=off?slide[3]:slide[2]
+ }
+ function run(){
+ reset();const start=performance.now(),v=Number($('speed')?.value||1);
+ if(sound&&!off&&(window.AudioContext||window.webkitAudioContext)){
+ ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+ for(const freq of [830,1290,1920]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1)}
+ }
+ function draw(now){
+ let t=(now-start)/1000;
+ if(type===0){const u=Math.min(t,off?10:320*v/140),x=76+320*v*u-(off?0:70*u*u);$('puck').setAttribute('transform','translate('+x+' 273)');if(x>1155||t>u)return}
+ else if(type===1){const y=Math.min(232,47+(off?0:185*t*t*v*v));$('ball').setAttribute('transform','translate(334 '+y+')');if(y>=232||off)return}
+ else if(type===2){$('waves').style.opacity=off?0:Math.max(0,1-t);if(t>=1)return}
+ else if(type===3){$('power').querySelector('text').textContent=t<1?'07:01':'07:00';if(t>=1)return}
+ else return;
+ frame=requestAnimationFrame(draw)
+ }
+ frame=requestAnimationFrame(draw)
+ }
+ $('switch').onclick=()=>{off=!off;run()};$('play').onclick=run;reset();
+ return ()=>{cancelAnimationFrame(frame);ctx?.close()}
+}
+
+
+
+{
+const cases=[
+ ['friktionen','Hur får vi stopp på pucken?','Knuffa pucken. Var tror ni att den stannar nästa gång?','Utan friktion mot golvet fortsätter pucken i samma fart. Vad skulle kunna stoppa den?','Knuffa först med friktion. Be någon peka ut stoppunkten. Stäng av med samma startfart. Vi bortser från luftmotstånd och väggar. En vägg kan fortfarande ändra rörelsen. Hur skulle ni prova något liknande på två olika underlag?'],
+ ['tyngdkraften','Jag släpper bollen. Vart tar den vägen?','Bollen är helt stilla i min hand. Prova att släppa den.','Bollen börjar inte röra sig av sig själv. Hur får vi den till andra sidan hallen?','Låt någon visa med handen. Bollen börjar i vila i förhållande till hallen. Utan tyngdkraft blir det ingen acceleration nedåt. En knuff skulle ge den fart. Vi ändrar bara kraften på bollen i modellen.'],
+ ['ljudet','Hur vet ni att lektionen är slut?','Prova klockan. Kom överens om ett annat sätt att kalla på klassen.','Klockan är kvar. Hur får jag allas uppmärksamhet utan ett enda ljud?','Låg högtalarvolym. Låt klassen föreslå tecken. Testa ett! Här tänker vi oss att ljud inte når oss. Lägg två fingrar lätt på halsen och nynna. Vad känner ni? Vi återkommer till vibrationer i akustiken.'],
+ ['strömmen','Strömavbrott! Vad kan vi fortfarande göra?','Testa resultattavlan. Vad i hallen fungerar utan el från vägguttaget?','Lamporna och tavlan slocknar. Ändå ser vi varandra. Hur går det till?','Här bryter vi elen i hallen. Dagsljus finns kvar. Be eleverna skilja på saker som behöver elnätet, saker som har batteri och sådant som går att göra med kroppen.'],
+ ['ljuset','Om allt ljus försvinner, hjälper det att vänta?','Titta på bollen. Hur hittar ni den om det blir helt mörkt?','Bollen finns kvar. Utan ljus som når ögonen kan vi inte se den.','Stäng bara av ljuset i bilden. Vad är skillnaden mellan svagt ljus och inget ljus alls? Låt eleverna föreslå hur de skulle hitta bollen med andra sinnen. Återställ hallen.']
+];
+function page(tag,title,body,note,next){return {tag,title,html:'<aside>'+body+'</aside>',note,next}}
+const slides=[
+ page('Fysik  /  Årskurs 7','Hej! Vad heter du?','När du får din bok, lägg den framför dig. <strong>Håll den stängd.</strong>','Ta närvaro, öva namn och dela ut böcker. Förbered två lika tjocka böcker, två likadana A4 och ett antal lika stora mynt eller brickor. Gör försöket på katedern eller parvis.','Böckerna är utdelade →'),
+ page('Vad är fysik?  /  1','Vad kan vi göra med två fysikböcker?','Ni får använda böckerna precis hur ni vill. Ni får bara inte öppna dem.','Låt tre förslag få plats. ”Jag har väntat hela sommaren på att få dela ut de här. Nu ska vi bygga en bro.” Lägg böckerna plant med cirka 15 cm mellanrum.'),
+ page('Förutsäg','Hur mycket håller bron för?','Lägg ett papper över mellanrummet. Hur många mynt kan vi lägga i mitten innan bron når bordet?','Lägg långsidan tvärs över gapet. Be om en gissning och en motivering. Bestäm att ni räknar sista lasten som höll i tre sekunder. Även noll är ett resultat.','Prova →'),
+ page('Pröva','Kan vi göra bron starkare med lika mycket papper?','Ändra en enda sak. Vad ska vi ändra? Vad måste vara likadant?','Prova först plant. Vik sedan ett likadant ark som ett dragspel med vecken från bok till bok. Samma avstånd, papperstyp, mynt och placering. Använd ett litet likadant kort på båda broarna som lastyta vid behov.','Jämför →'),
+ {tag:'Observation  /  Våra resultat',title:'Vad såg vi faktiskt?',html:'<aside>Antal mynt som bron bar</aside><div class="row"><label>Platt <input type="number" min="0" step="1" id="flat" style="width:6em"></label><label>Vikt papper <input type="number" min="0" step="1" id="fold" style="width:6em"></label></div><aside>Vad skulle få oss att ändra uppfattning?</aside>',mount(){for(const id of ['flat','fold']){$(id).value=results[id]||'';$(id).oninput=()=>results[id]=$(id).value}},note:'Skriv in klassens verkliga resultat. Om mynten tar slut, säg ”minst”. Om det blev oväntat, låt det stå! Upprepa och jämför. Vecken kan göra bron svårare att böja. Ett försök visar vad som hände här. Vad krävs för att säga något mer allmänt?'},
+ page('Vad är fysik?  /  2','Ni har redan börjat med fysik.','Vi försöker förklara hur naturen fungerar. Vi testar våra idéer och ändrar dem när det vi ser inte stämmer.','Be om exempel från bron på en gissning, en observation och en möjlig förklaring. Lyft en elev som ändrade sig. ”Det här är precis vad jag vill se på fysiken.”'),
+ page('Tankeexperiment  /  Idrottshallen','Vad händer om vi stänger av fysiken?','En sak i taget. <strong>Ni bestämmer vad ni tror händer.</strong> Jag trycker på knappen.','Ge paren tio sekunder före varje tryck. Be om två olika resonemang. Vi gör en förenklad modell av hallen. Varje ny bild återställer världen.','Öppna hallen →'),
+ ...cases.map((c,k)=>({tag:'Idrottshallen  /  '+(k+1)+' av 5',title:c[1],mount:()=>hall(k,c),note:c[4]})),
+ page('Vad är fysik?  /  3','Har jag just bevisat att jag har rätt?','Jag kan ju programmera pucken så att den börjar flyga. <strong>Hur kan ni kontrollera om modellen stämmer?</strong>','Ge dem tid att invända. Låt någon föreslå ett verkligt försök. Jämför puckens glidsträcka på två underlag med samma startfart. Modellen visar följderna av våra antaganden. Experiment och observationer kan ge stöd för en förklaring eller visa att den behöver ändras.'),
+ page('Classroom  /  Gör tillsammans','Hittar du arbetsplanen?','<div class="row"><a class="primary" href="https://classroom.google.com/" target="_blank" rel="noopener">Öppna Classroom ↗</a></div><p>Välj fysikkursen och öppna arbetsplanen. Visa din granne var den finns.</p>','Visa med din egen skärm hur du går in på rätt kurs. Öppna den aktuella arbetsplanen, visa det första området och var ni hittar uppgifter, laborationer och information om bedömning. Gå tillbaka till fliken med presentationen.'),
+ page('Arbetsplanen  /  Första terminen','Tre frågor vi ska undersöka','<strong>1 &nbsp; Ellära</strong> &nbsp; Vad krävs för att få en lampa att lysa?<p><strong>2 &nbsp; Värmelära</strong> &nbsp; Varför håller en jacka oss varma?</p><strong>3 &nbsp; Akustik</strong> &nbsp; Hur tar sig min röst till dig?','Knyt tillbaka till lamporna och klockan i hallen. Be eleverna hitta samma ordning i arbetsplanen. Låt dem välja vilken fråga de är mest nyfikna på genom att visa ett, två eller tre fingrar.'),
+];
+const results={},final=slides.length;
+slides.push({tag:'På rätt spår  /  Vardagsfysik',title:'Vilken pryl söker vi?',html:'<aside>Prata två och två. Skriv en gissning och poängen när ni bestämt er. Vilken ledtråd hjälpte er?</aside><div class="row"><button id="copy">Kopiera JSON</button><a href="https://karltor.github.io/On-Track/" target="_blank" rel="noopener">Öppna På rätt spår ↗</a><button id="save">Hämta JSON</button></div>',next:'Spela på tavlan →',note:'Välj antingen projektorn med Nästa eller kopiera paketet och välj Klistra in JSON i På rätt spår. Kör så många frågor ni hinner. På tavlan kan ni hoppa till avslutningen efter varje fråga.',mount(){
+ const data=JSON.stringify(game,null,2);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(data);$('copy').textContent='Kopierat!'}catch{$('copy').textContent='Hämta JSON i stället'}};
+ $('save').onclick=()=>{const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(data);a.download='vardagsfysik.json';a.click()}
+}});
+game.boards.forEach((q,n)=>slides.push({tag:'På rätt spår  /  '+(n+1)+' av '+game.boards.length,title:'Vad är jag?',note:'Låt paren låsa sin gissning på papper. Efter svaret får de förklara en ledtråd med egna ord.',mount(){
+ let step=0;
+ function show(){
+ $('body').innerHTML=(step===5?'<strong class="clue">'+q.answer+'</strong><aside>Vilken ledtråd avslöjade det?</aside>':'<b>'+(10-step*2)+' poäng</b><p class="clue">'+q.clues[step]+'</p>')+'<div class="row">'+(step<5?'<button id="answer">Visa svar</button>':'')+'<button id="end">Till avslutningen</button></div>';
+ $('next').textContent=step===5?(n===game.boards.length-1?'Avsluta spelet':'Nästa pryl →'):step===4?'Visa svar':'Ny ledtråd →';
+ if(step<5)$('answer').onclick=()=>{step=5;show()};$('end').onclick=()=>{i=slides.length-1;render()}
+ }
+ action=()=>{if(step===5)return false;step++;show();return true};undo=()=>{if(!step)return false;step--;show();return true};show()
+}}));
+slides.push(page('Innan ni går','Vad är fysik?','Din kompis var sjuk i dag. Berätta vad vi gjorde med böckerna och varför det var fysik.','Be om en mening från var och en i paret. Avsluta med en elevfråga som går att testa. Nästa område är ellära.'));
+decks.push({subject:'Fysik',grade:'7',title:'Vad händer om vi stänger av fysiken?',duration:'35 till 45 min efter bokutdelning',info:'Pappersbron, fem tankeexperiment i idrottshallen, Classroom och arbetsplanen. Avsluta med På rätt spår.',slides,final});
+
+
+}
+let current,i=0,cleanup=()=>{},action,undo;
+function library(){
+ cleanup();current=null;$('nav').hidden=true;$('nav').style.display='none';$('notes').hidden=true;
+ $('screen').innerHTML='<section><small>Lektionsbibliotek</small><h1>Presentationer</h1><div class="row"><input id="query" type="search" placeholder="Sök på ämne, titel eller årskurs" aria-label="Sök"><select id="subject" aria-label="Ämne"><option value="">Alla ämnen</option>'+[...new Set(decks.map(d=>d.subject))].sort().map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="results"></div></section>';
+ function filter(){
+ $('results').innerHTML=decks.map((d,k)=> (!$('subject').value||$('subject').value===d.subject)&&[d.subject,d.title,d.grade].join(' ').toLowerCase().includes($('query').value.toLowerCase().trim())?
+ `<article><b>${d.subject} · Åk ${d.grade} · ${d.duration}</b><h2>${d.title}</h2><p>${d.info}</p><div class="row"><button class="primary" onclick="start(${k})">Starta →</button>${d.final!=null?`<button onclick="start(${k},${d.final})">Till finalen</button>`:''}</div></article>`:'').join('')||'<p>Ingen träff.</p>'}
+ $('query').oninput=$('subject').onchange=filter;filter()
+}
+function start(k,n=0){current=decks[k];i=n;render()}
+function render(){
+ cleanup();cleanup=()=>{};action=undo=null;
+ const slides=current.slides,s=slides[i];
+ $('nav').hidden=false;$('nav').style.display='flex';$('notes').hidden=false;
+ $('back').disabled=i===0;$('count').textContent=current.subject+'  /  '+(i+1)+' av '+slides.length;
+ $('next').textContent=s.next||(i===slides.length-1?'Avsluta':'Nästa →');
+ $('screen').innerHTML=`<progress value="${i+1}" max="${slides.length}"></progress><section><small>${s.tag}</small><h2>${s.title}</h2><div id="body">${s.html||''}</div></section>`;
+ $('help').textContent=s.note||'';if(s.mount)cleanup=s.mount()||cleanup;
+}
+function forward(){if(!current||action?.())return;if(++i>=current.slides.length)library();else render()}
+function previous(){if(current&&!undo?.()&&i>0){i--;render()}}
+$('home').onclick=library;$('back').onclick=previous;$('next').onclick=forward;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('notes').onclick=()=>$('guide').showModal();
+document.onkeydown=e=>{if(!current||$('guide').open||e.target.tagName==='INPUT'||e.repeat)return;
+if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();e.key==='ArrowRight'||e.key==='PageDown'?forward():previous()}};
+library()
+</script></html>
+
