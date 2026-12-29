@@ -1,7 +1,7 @@
 let classroomTab, classroomUrl;
 const slides=[
 {id:'start',kind:'poster',title:'Fysik',sub:'Världens Äldsta Vetenskap',note:'Ta närvaro. Vad kunde människor undersöka långt innan det fanns laboratorier?',mount(s){$('body').innerHTML='<div class="cover"><h1>'+esc(s.title)+'</h1><span>'+esc(s.sub)+'</span></div>'}},
-{id:'himmel',note:'Följ Merak genom Dubhe mot Polstjärnan. Följ sedan lodlinjen till horisonten. Hur kan vi kontrollera det på riktigt?',mount:sky},
+{id:'himmel',label:'Karlavagnen och Polstjärnan',note:'Följ Merak genom Dubhe mot Polstjärnan. Följ sedan lodlinjen till horisonten. Hur kan vi kontrollera det på riktigt?',mount:sky},
 {id:'bok',title:'Bokutdelning',text:'',note:'Dela ut böckerna.'},
 {id:'vad',title:'Vad är fysik?',idea:'Vi försöker förstå hur naturen fungerar.',test:'Vi prövar våra idéer genom att mäta och observera.',note:'Hur kan vi testa om Polstjärnan står kvar? Låt eleverna föreslå sätt.',mount(s){
  let n=0;function show(){$('body').innerHTML=[s.idea,s.test].slice(0,n).map(t=>'<div class="idea">'+esc(t)+'</div>').join('')}

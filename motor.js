@@ -2,7 +2,7 @@ let current,i=0,cleanup=()=>{},action,undo;
 const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const key=()=> 'lektion:v2:'+current.id+':'+current.slides[i].id;
 const saved=()=>{try{return JSON.parse(localStorage.getItem(key()))||{}}catch{return {}}};
-function start(k,n=0){current=decks[k];i=n;document.body.classList.add('present');render()}
+function start(k,n=0,reader=false){current=decks[k];reading=reader;document.body.classList.toggle("reader",reading);if(reading)drawRail();i=n;document.body.classList.add('present');render()}
 function render(){
  cleanup();cleanup=()=>{};action=undo=null;
  const slides=current.slides,base=slides[i],s={...base,...saved()};
@@ -13,7 +13,7 @@ function render(){
  $('help').textContent=s.note||'';
  if(base.mount)cleanup=base.mount(s)||cleanup;
  else if(s.text)$('body').innerHTML='<aside>'+esc(s.text)+'</aside>';
- hideBars()
+ updateView();hideBars()
 }
 function forward(){if(!current||action?.())return;if(++i>=current.slides.length)library();else render()}
 function previous(){if(current&&!undo?.()&&i>0){i--;render()}}
@@ -53,10 +53,63 @@ $('screen').onclick=e=>{if(!current||e.target.closest('button,input,select,a,lab
 };
 document.onkeydown=e=>{
  if(!current||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(reading&&['e','l'].includes(e.key))return;
  if(e.target.matches('input,select')&&e.key.startsWith('Arrow'))return;
  const fn=({ArrowRight:forward,PageDown:forward,' ':forward,ArrowLeft:previous,PageUp:previous,f:$('full').onclick,e:edit,l:$('notes').onclick})[e.key];
  if(typeof fn==='function'){e.preventDefault();fn()}
 };
-const [deckId,pageId]=location.hash.slice(1).split('/');
-const openDeck=decks.findIndex(d=>d.id===deckId);
-if(openDeck>=0)start(openDeck,Math.max(0,decks[openDeck].slides.findIndex(s=>s.id===pageId)));else library()
+const previews=/*PREVIEWS*/{};
+let reading=false;
+const hashFor=n=>'#'+current.id+'/'+current.slides[n].id;
+const linkTo=n=>location.href.split('#')[0]+hashFor(n);
+const rail=$('slides');
+function drawRail(){
+ rail.replaceChildren();
+ current.slides.forEach((s,n)=>{
+  const a=document.createElement('a'),name=s.title||s.label||'Bild '+(n+1);
+  a.href=hashFor(n);a.title=name;a.setAttribute('aria-label',(n+1)+'. '+name);
+  const img=previews[current.id]?.[s.id];
+  a.innerHTML='<span>'+(n+1)+'</span>'+(img?'<img alt="" src="data:image/webp;base64,'+img+'">':'<span>'+esc(name)+'</span>');
+  a.onclick=e=>{
+   if(e.ctrlKey||e.shiftKey||e.metaKey)return;
+   e.preventDefault();i=n;render()
+  };
+  rail.append(a)
+ })
+}
+function updateView(){
+ $('copy').textContent='Kopiera bildlänk';
+ if(!reading)return;
+ history.replaceState(null,'',hashFor(i));
+ for(const a of rail.children)a.removeAttribute('aria-current');
+ const active=rail.children[i];active.setAttribute('aria-current','page');
+ active.scrollIntoView({block:'nearest'});
+ $('progressText').textContent=(i+1)+' / '+current.slides.length;
+ fitReader()
+}
+function fitReader(){
+ if(!reading)return;
+ const box=$('screen');
+ const scale=Math.min(box.clientWidth/innerWidth,box.clientHeight/innerHeight);
+ box.style.setProperty('--fit',scale)
+}
+window.addEventListener('resize',()=>{
+ fitReader();
+ if(reading)rail.children[i]?.scrollIntoView({block:'nearest',inline:'nearest'})
+});
+$('copy').onclick=async()=>{
+ const url=linkTo(i);
+ try{await navigator.clipboard.writeText(url);$('copy').textContent='Länk kopierad'}
+ catch{prompt('Kopiera bildlänken',url)}
+};
+function openLocation(){
+ const [id,page]=location.hash.slice(1).split('/');
+ const k=decks.findIndex(d=>d.id===id);
+ if(k<0)return library();
+ const slides=decks[k].slides;
+ let n=slides.findIndex(s=>s.id===page);
+ if(n<0&&/^\d+$/.test(page)&&+page<=slides.length)n=+page-1;
+ start(k,Math.max(0,n),n>=0)
+}
+window.addEventListener('hashchange',openLocation);
+openLocation()

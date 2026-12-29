@@ -37,3 +37,9 @@ Kustlinjer och sjöar kommer från [Natural Earth](https://www.naturalearthdata.
 ## Classroom
 
 Knappen återanvänder fliken som öppnats av presentationen så länge Chrome tillåter det. För att även växla till manuellt öppnade Classroom-flikar finns ett valfritt tillägg i classroom. Packa upp [classroom.zip](https://karltor.github.io/Administrativa-Verktyg/classroom.zip). Öppna chrome://extensions, slå på utvecklarläget och välj Läs in okomprimerat. Välj mappen med manifest.json och ladda om presentationen. Tillägget prioriterar en matchande länk, sedan senast använda Classroom-flik. Det lämnar innehållet i befintliga flikar orört.
+
+## Dela en bild
+
+Välj Kopiera bildlänk i presentationsläget. En länk som #fysik7/av öppnar den aktuella bilden med miniatyrer och synlig navigering. Numrerade länkar som #fysik7/5 fungerar också. Länken använder bildens id för att tåla omflyttningar. Lokala ändringar följer inte med länken.
+
+Förnya miniatyrerna när bilder ändras med node bygg.cjs, node miniatyrer.cjs och node bygg.cjs igen. Kör node bildtest.cjs för att prova elevvyn. Miniatyrerna använder Chrome, Playwright och sharp.
