@@ -8,7 +8,12 @@
 #body .sim{margin:2vh 0 0;font-size:min(1.65vw,3vh)}#body .sim input[type=range]{width:11vw}
 #stage.impact{height:60vh;touch-action:none;user-select:none;background:radial-gradient(ellipse at 38% 30%,#fff,#d5e6f4)}
 #stage.draggable{cursor:grab}#stage.draggable:active{cursor:grabbing}
-#skyfade{pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse,#fff9e0,#ffd280);opacity:0}
+#placeNames{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#placeNames[hidden]{display:none}
+#body #stage.impact~.row.sim{font-size:min(1.37vw,2.77vh);gap:.52em}
+#body #stage.impact~.row.sim button{padding:.68em .85em}
+#stage.impact.compare~.row #object,#stage.impact.compare~.row #paths,#stage.impact.compare~.row #detail{display:none}
+#compare{background:#bee6de;color:#104447}
 #warning{position:absolute;bottom:2.6%;right:1.6%;font-size:min(1.35vw,2.4vh);background:#fffaf0ed;color:#10273c;border-radius:.45em;padding:.35em .7em;pointer-events:none}
 #warning:empty{display:none}
 #scrub{height:6vh;display:flex;align-items:center;gap:1.5em}

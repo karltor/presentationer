@@ -2,12 +2,12 @@
 function earthScene(kit,noise,clock){
  const {T,group,mesh,v,scene}=kit;
  const system=group(),surface=group(system),loader=new T.TextureLoader();
- const maps=earthMaps.map(uri=>{
+ const maps=[earthMaps[0],earthMaps[2]].map(uri=>{
    const tex=loader.load(uri);tex.wrapS=T.RepeatWrapping;tex.minFilter=T.LinearFilter;tex.anisotropy=1;return tex
  });
- let lat=58.4*Math.PI/180,lon=15.6*Math.PI/180;
+ let lat=58.409813*Math.PI/180,lon=15.624525*Math.PI/180;
  const geoToView=new T.Matrix4().makeRotationX(lat).multiply(new T.Matrix4().makeRotationY(-Math.PI/2-lon));
- const u={...clock,land:{value:maps[0]},cloud:{value:maps[1]},water:{value:maps[2]},
+ const u={...clock,land:{value:maps[0]},water:{value:maps[1]},
     earthBasis:{value:new T.Matrix3().setFromMatrix4(geoToView).transpose()},grain:{value:noise}};
  // Polar mesh with extra resolution near the impact point. The crater displaces
  // the actual surface inwards, so that the rim occludes the floor at grazing angles.
@@ -40,8 +40,8 @@ function earthScene(kit,noise,clock){
    eyePos=view.xyz;gl_Position=projectionMatrix*view;
  }`;
  const fs=`
- uniform sampler2D land,cloud,water,grain;
- uniform float radius,excavate,t,blast;
+ uniform sampler2D land,water,grain;
+ uniform float radius,excavate,t,blast,magma;
  varying vec3 vNormalWorld,local,eyePos,world,rock;
  varying float range,level;
  float f(vec2 p){return texture2D(grain,p).r;}
@@ -60,18 +60,20 @@ function earthScene(kit,noise,clock){
    vec3 albedo=mix(rgb*vec3(1.02,1.14,1.13),vec3(.025,.205,.38)+rgb*.52,sea*.83);
    float gleam=pow(max(0.,dot(reflect(-L,norm),V)),47.);
    albedo+=sea*gleam*vec3(.47,.46,.39);
-   float wind=t*.00037;
-   vec4 vapor=texture2D(cloud,st+vec2(wind,0.));
-   float cover=max(vapor.a*.98,vapor.r*vapor.a);
-   float shadow=texture2D(cloud,st+vec2(wind-.003,.0015)).a;
-   albedo=mix(albedo*(1.-shadow*.47),vec3(1.,.992,.98),cover*.95);
+   float detail=f(st*290.)-.5;
+   albedo+=vec3(.08,.095,.064)*detail*(1.-sea);
    vec3 col=albedo*day+vec3(.008,.022,.054);
    col+=vec3(.04,.16,.29)*(.13+.65*light)*pow(1.-max(0.,dot(norm,V)),1.6);
    col+=vec3(.21,.6,1.)*rim*(.19+light);
    float age=max(t-5.3,0.);
    if(range<4.2&&excavate>0.){
      float d=range+.23*(rough-.5);
-     float n1=f(xy*.36+vec2(.004*t,-.003*t)),n2=f(xy*1.58+.042*n1),n3=f(xy*4.2+.22*n2);
+     float time=magma;
+     float flow=1.-smoothstep(.48,1.08,range);
+     vec2 eddy=vec2(f(xy*.57+vec2(.036*time,.015*time)),f(xy*.42-vec2(.02*time,.032*time)))-.5;
+     vec2 melt=xy+flow*(.145*eddy+.058*vec2(sin(time*1.35+xy.y*6.),cos(.97*time+xy.x*8.)));
+     float n1=f(melt*.36+vec2(.035*time,-.025*time)),n2=f(melt*1.27+.11*n1+eddy*.095),n3=f(melt*3.2+.22*n2);
+     float upwelling=smoothstep(.57,.84,f(melt*.42+vec2(-.04*time,.014*time)));
      vec3 face=normalize(cross(dFdx(eyePos),dFdy(eyePos)));
      float slope=.2+.8*max(0.,dot(face,mat3(viewMatrix)*L));
      float faults=abs(n2-.5+.13*(n3-.5));
@@ -79,8 +81,8 @@ function earthScene(kit,noise,clock){
      float rad=length(xy);
      float channel=f(xy/max(.01,rad)*.8+n1*.067);
      float lava=(1.-smoothstep(.26,.65,d))*(.15+.72*n1+.35*n3)+cracks*.55+smoothstep(.67,.89,n2)*.31;
-     lava*=1.-smoothstep(.59,.83,d);
-     lava+=exp(-abs(range-1.02)*25.)*(.09+.76*n3);
+     lava=(lava*.77+.5*upwelling)*(1.-smoothstep(.59,.83,d));
+     lava+=exp(-abs(range-1.02)*21.)*(.16+.75*n3+.12*sin(time*2.7+xy.y*19.));
      lava+=smoothstep(.66,.93,channel)*.51*(1.-smoothstep(.75,1.55,d));
      vec3 basalt=vec3(.20,.176,.178)*(.8+n1+n3)*slope*(.32+.68*smoothstep(-.4,.01,level));
      float floorLight=1.-smoothstep(.62,.95,range);

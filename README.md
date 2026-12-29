@@ -27,3 +27,9 @@ Elektronerna placeras i föremålens material. Symboler, kratrar, stenarnas stor
 Fragmentens banor beräknas i ett förenklat gravitationsfält utan luftmotstånd. Hastigheter och utkastvinklar är valda exempel. Rörelserna beräknas med steglängden 0,012 i enheter där jordradien och jordens gravitationsparameter är ett. Ett extra antaget hastighetsbyte ovanför jordytan ger en cirkelbana i det rosa exemplet. Utan den extra ändringen träffar ett bundet utkast från marken i regel jorden igen. Tidsskalan varierar genom förloppet.
 
 Underlag för jordens gravitationsparameter och flykthastighet finns i [NASA Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html).
+
+## Sverigekartan
+
+Efter laddningarna visas Linköping med omgivningar. Den animerade glöden och ringen är illustrationer med utdragen tid. De visar inga beräknade ankomsttider eller skadeområden. Jämför visar de tre exemplen på samma kartskala och tidslinje. Tillbaka återgår till samma läge i uppspelningen. I rymdvyn går det att dra för att rotera och använda mushjulet för att zooma. Närbild återställer riktningen mot kratern.
+
+Kustlinjer och sjöar kommer från [Natural Earth](https://www.naturalearthdata.com/), Land 1:50m och Lakes 1:10m, public domain. Orternas koordinater kommer från [svenska-stader](https://github.com/sphrak/svenska-stader), Copyright 2019 Niclas Kron. Ett urval har projicerats med Linköping som centrum och avrundats för kartan. Se [licensen för ortsdata](LICENSE-ortsdata.txt). Kartan ligger i sverigedata.js och ritas lokalt av region.js utan nätanrop.
