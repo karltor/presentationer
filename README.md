@@ -52,4 +52,8 @@ E öppnar redigering. Ny rad ger ett klicksteg och **dubbla asterisker** markera
 
 [Glaslinsen](https://karltor.github.io/Administrativa-Verktyg/Presentationer.html#optik/glaslins) använder Snells lag vid två sfäriska ytor och visar den första reflexen. F avser strålar nära axeln. Övriga linsbilder använder tunnlinsmodellen och speglarna har parabolisk profil. Strålarnas färg och tjocklek markerar vägen, inte ljusets intensitet. Ögat är en förenklad modell med en enda brytande lins. Underlag finns i lärarstödet.
 
-Optik-presentation.pptx är källa till bildmaterialet i optik-bilder.json, inklusive de båda animerade GIF-filerna. Bildnycklarna följer numreringen i ppt/media. Bygget bäddar in bilderna och simuleringarna. Externa filmer och kartor öppnas separat. Kör node bygg.cjs och node optiktest.cjs för att prova simuleringar, klicksteg, redigering, miniatyrer och olika skärmformat.
+Bilderna i optik-bilder.json kommer från Optik-presentation.pptx och har samma nummer som i ppt/media. Bild 56 är en ny AI-genererad illustration av ett solsegel. Ljuspulserna till månen och Mars räknas ut i JavaScript. Himmelskropparnas storlekar är överdrivna. Mars visar ett exempel vid kort avstånd. Klockan visar ljusets restid, även när visningen är snabbspolad.
+
+I optik-demonstrationer.js finns bland annat linsbänken, fibern och lasern. Dra direkt i vågen eller i färgbandets punkt. I brytningsmodellen ändrar piltangenterna vinkeln med 0,1° och skift tillsammans med en pil med 1°. Linsbänken utgår från en konvex lins. Sätt en konkav på andra platsen för att få parallella strålar igen. Fibern är en modell av en enskild stråle med en illustrativ gränsvinkel. En skarp böj i en verklig kabel kan ge olika stora förluster. Exempelvärden för glasögon är i dioptrier.
+
+Bygget bäddar in bilderna och simuleringarna. Externa filmer öppnas separat. Kör node bygg.cjs och node optiktest.cjs för att prova simuleringar, klicksteg, redigering, miniatyrer och olika skärmformat.

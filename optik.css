@@ -75,3 +75,51 @@
  .optik .results td,.optik .results th{padding:.45em}
  .optik.opening .media img{object-position:center}
 }
+
+.optik .experiment[hidden],.optik .controls[hidden],.optik .results[hidden]{display:none}
+.optik .experiment [data-wave]{cursor:ew-resize}
+.optik .lab .words,.optik.lab .words{min-height:2.5em}
+.optik.lab .words div.wait{display:none}
+.optik.lab .words div.shown{margin-top:0}
+.optik .experiment:has(.space-scene){width:min(90vw,132vh)}
+.optik .space-scene{margin-bottom:1vh!important}
+.optik .controls:has(select+select){gap:.8em}
+.optik .controls select{max-width:28vw}
+.optik .term{font-variant-numeric:tabular-nums}
+.optik.term .words{max-width:min(86vw,149vh);font-size:min(2.42vw,4.2vh);text-align:left}
+.optik.term .words div{display:grid;grid-template-columns:5em 1fr;gap:1em;padding:.34em 0;border-bottom:1px solid #d5e0e5;margin:0;text-wrap:pretty}
+.optik.term .words div span{color:#006d71;font-variant-numeric:tabular-nums}
+.optik.term .words div:nth-child(3),.optik.term .words div:nth-child(4){color:#536b7d}
+.optik.task .words{counter-reset:process;text-align:left;max-width:33em;font-size:min(2.45vw,4.4vh)}
+.optik.task .words div{display:flex;gap:.8em;margin-top:.85em}
+.optik.task .words div:before{counter-increment:process;content:counter(process);color:var(--sea)}
+.optik.sail .words{font-size:min(2.28vw,4.12vh)}
+.optik.evidence .experiment{width:min(88vw,124vh)}
+.optik.evidence .words{font-size:min(2.45vw,4.2vh)}
+.optik.evidence .words .wait{display:none}
+.optik.evidence .words{margin-top:2vh}
+.optik .controls button:disabled{opacity:.7}
+@media(max-aspect-ratio:1/1){
+ .optik.term .words{font-size:min(4vw,3.8vh)}
+ .optik.task .words,.optik.evidence .words{font-size:4vw}
+ .optik .controls:has(select+select){display:grid;grid-template-columns:auto auto;gap:.35em}
+ .optik .controls select{max-width:42vw}
+ .optik.sail .words{font-size:min(4.3vw,3.2vh)}
+}
+
+.present #screen .optik.recap .experiment{width:min(90vw,116vh)}
+.optik.recap .words div+div{margin-top:.18em}
+.optik.recap .words{font-size:min(2.3vw,3.8vh)}
+.optik.sail .words{font-size:min(2.1vw,3.85vh)}
+@media(min-aspect-ratio: 6/5){
+ .present #screen .optik.cable{display:grid;grid-template-columns:34% 64%;column-gap:2%;grid-template-rows:1fr auto auto 1fr}
+ .optik.cable #body{display:contents}
+ .present #screen .optik.cable h2{grid-area:2/1;text-align:left;font-size:min(4vw,7.3vh)}
+ .optik.cable .words{grid-area:3/1;text-align:left;font-size:min(2.25vw,4.1vh)}
+ .optik.cable .experiment{grid-area:1/2/-1/3;width:100%}
+ .optik.cable .controls{font-size:min(1.46vw,3vh);gap:.8em}
+}
+@media(max-aspect-ratio:1/1){
+ .optik.sail .words{font-size:min(4vw,3.2vh)}
+ .optik.recap .words{font-size:4vw}
+}

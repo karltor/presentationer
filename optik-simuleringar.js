@@ -18,23 +18,31 @@ const optikLab=(()=>{
   return path(`M${x-edge} ${y-height} Q${x-mid} ${y} ${x-edge} ${y+height} H${x+edge} Q${x+mid} ${y} ${x+edge} ${y-height}Z`,teal,2.4,'#c9efefaa')
  }
  function boundary(m){
-  const mirror=m.mode==='plan',media={Luft:1,Vatten:1.333,Glas:1.5};
+  const mirror=m.mode==='plan'||m.mode==='samman',media={Luft:1,Vatten:1.333,Glas:1.5};
   const [a,b]=m.pair.split('–'),n=media[a],p=media[b],i=m.angle*rad,s=n*Math.sin(i)/p;
-  const x=500,y=mirror?329:210,r=mirror?270:173;
-  const X=x-r*Math.sin(i),Y=y-r*Math.cos(i),R=2*x-X;
-  let g=mirror?path('M68 329H932',navy,7)+path('M68 339H932',grey,5)+label(500,382,'Plan spegel'):
-   path('M0 210H1000V420H0Z','none',0,b==='Luft'?'#f7fafb':'#d9f0f9')+path('M0 0H1000V210H0Z','none',0,a==='Luft'?'#f7fafb':'#d9f0f9')+line(0,y,1000,y,teal,3)+label(30,174,a,'start')+label(30,256,b,'start');
-  g+=line(x,40,x,mirror?y:410,grey,2,'8 7')+label(500,24,'Normal');
-  const arc=(start,end,r,c)=>path(`M${x+Math.sin(start)*r} ${y-Math.cos(start)*r} A${r} ${r} 0 0 1 ${x+Math.sin(end)*r} ${y-Math.cos(end)*r}`,c,2.5);
-  g+=arc(-i,0,66,orange)+arc(0,i,76,teal)+ray(X,Y,x,y)+ray(x,y,R,Y,teal,.68,.28);
+  const fromBelow=!mirror&&(a==='Vatten'||a==='Glas'&&b==='Luft'),sign=fromBelow?-1:1;
+  const x=500,y=mirror?339:210,r=mirror?273:160;
+  const X=x-r*Math.sin(i),Y=y-sign*r*Math.cos(i),R=2*x-X;
+  const step=m.mode==='plan'?m.step:6;
+  const bg={Luft:'#f8fbfc',Vatten:'#d6eefc',Glas:'#d9efe8'};
+  const top=fromBelow?b:a,bottom=fromBelow?a:b;
+  let g=mirror?path('M90 339H910V359H90Z',navy,2,'#b9ccd7')+label(500,397,'Plan spegel'):
+   path('M0 210H1000V420H0Z','none',0,bg[bottom])+path('M0 0H1000V210H0Z','none',0,bg[top])+line(0,y,1000,y,teal,3)+label(37,175,top,'start')+label(37,258,bottom,'start');
+  const arc=(start,end,r,c)=>path('M'+(x+Math.sin(start)*r)+' '+(y-sign*Math.cos(start)*r)+' A'+r+' '+r+' 0 0 '+(fromBelow?0:1)+' '+(x+Math.sin(end)*r)+' '+(y-sign*Math.cos(end)*r),c,3);
+  const deg=fmt(m.angle,Number.isInteger(m.angle)?0:1)+'°';
+  if(step>=2)g+=line(x,42,x,mirror?y:384,grey,2.4,'9 7')+label(500,27,'Normal');
+  if(step===2)g+=path('M473 339v-27h27',navy,2.5)+label(441,317,'90°');
+  if(step>=1)g+=ray(X,Y,x,y)+handle('angle',X,Y,'Infallsvinkel i grader',m.angle,0,89.9);
+  if(step>=3)g+=arc(-i,0,80,orange)+label(30,fromBelow?387:55,'Infallsvinkel '+deg,'start');
+  if(step>=4)g+=ray(x,y,R,Y,teal,.68,mirror?0:.28);
+  if(step>=5)g+=arc(0,i,80,teal)+label(970,fromBelow?387:55,'Reflektionsvinkel '+deg,'end');
   if(!mirror&&s<=1){
    const j=Math.asin(s);
-   g+=arc(Math.PI-j,Math.PI,60,red)+ray(x,y,x+350*Math.sin(j),y+350*Math.cos(j),red,.42,.28);
-   g+=label(960,382,'Brytningsvinkel '+fmt(j/rad,1)+'°','end');
+   g+=arc(Math.PI-j,Math.PI,62,red)+ray(x,y,x+314*Math.sin(j),y+sign*314*Math.cos(j),red,.44,.28);
+   g+=label(970,fromBelow?55:390,'Brytningsvinkel '+fmt(j/rad,1)+'°','end');
   }
-  g+=label(37,65,'Infallsvinkel '+m.angle+'°','start')+label(963,65,'Reflektionsvinkel '+m.angle+'°','end');
-  g+=handle('angle',X,Y,'Infallsvinkel i grader',m.angle,0,85);
-  m.status=mirror?'Dra i ljuskällan':s>1?'Totalreflektion': 'Röd stråle passerar gränsytan';
+  g+=dot(x,y,5,navy);
+  m.status=mirror?(step===6?'Dra ljuskällan och jämför vinklarna.':''):s>1?'Totalreflektion':'Den röda strålen går igenom.';
   return g
  }
  function focus(m){
@@ -70,27 +78,6 @@ const optikLab=(()=>{
   }
   return g
  }
- function imageAt(m){
-  const x=500,y=205,h=54,u=m.u*10,f=m.f*10*(m.positive?1:-1),v=u===f?Infinity:f*u/(u-f);
-  const arrow=(x,h,c)=>line(x,y,x,y-h,c,6)+path(`M${x-10} ${y-h+Math.sign(h)*15}l10 ${-Math.sign(h)*18}l10 ${Math.sign(h)*18}Z`,c,1,c);
-  let g=line(15,y,985,y,grey,2,'9 6')+lens(x,y,165,m.positive,25);
-  for(const b of [0,h]){
-   const slope=(h-b)/u+b/f;
-   g+=ray(x-u,y-h,x,y-b)+ray(x,y-b,982,y-b+482*slope,teal,.3,.2);
-   if(v<0)g+=line(x,y-b,x+v,y-b+v*slope,grey,2,'7 6')
-  }
-  g+=arrow(x-u,h,orange)+label(x-u,82,'Föremål')+line(x-u,y+7,x-u,300,orange,1.5,'5 5')+handle('u',x-u,300,'Föremålsavstånd i centimeter',m.u,5,43);
-  const visible=Math.abs(v)<465&&Math.abs(v*h/u)<163;
-  if(visible)g+=arrow(x+v,-h*v/u,red)+label(clamp(x+v,30,970),v>0?133:255,'Bild');
-  const fx=x+f;
-  if(f>0)g+=dot(x-f,y,5,grey)+label(x-f,233,'F');
-  g+=label(250,401,'Föremålsavstånd '+m.u+' cm')+label(750,401,'Brännvidd '+(m.positive?'+':'−')+m.f+' cm');
-  g+=handle('f',fx,y,'Brännviddens belopp i centimeter',m.f,8,24)+label(fx,y+32,'F');
-  m.status=!Number.isFinite(v)?'Parallella strålar. Ingen bild på en skärm.':
-   `${v<0?'Virtuell, rättvänd':'Verklig, uppochnedvänd'} bild${visible?'':' utanför bildfältet'} · ${fmt(Math.abs(v/u),2)}×`;
-  return g
- }
-
  // Sfäriska ytor. Vinklarna mäts från x-axeln med positiv riktning nedåt.
  function glass(m){
   const R=m.radius,h=m.height,y=210,a=335,b=415;
@@ -119,72 +106,56 @@ const optikLab=(()=>{
   m.status='Dra ljuskällan uppåt eller nedåt. Flytta F i sidled.';
   return g
  }
- function eye(m){
-  const fault=m.mode==='narsyn'?326:500,retina=840,x=440,y=207,q=250;
-  // Tunn korrektionslins framför ett reducerat öga. Välj styrkan så att strålarna möts på näthinnan.
-  const power=m.glasses?(1/400-1/fault)/(1+(x-q)*(1/400-1/fault)):0;
-  let g=path('M398 67 C520 -43 840 12 840 207 S530 461 398 347 Q307 207 398 67Z',grey,4,'#f1faf9')+path('M816 115 Q862 207 816 299',red,9)+lens(x,y,122,true,41)+label(831,373,'Näthinna')+label(438,47,'Ögats lins');
-  if(m.glasses)g+=lens(q,y,132,power>0,20);
-  for(const h of [-85,-43,0,43,85]){
-   const H=h*(1-(x-q)*power),slope=-h*power-H/fault;
-   g+=ray(25,y+h,q,y+h)+line(q,y+h,x,y+H,orange,3)+ray(x,y+H,retina,y+H+400*slope,teal,.48,.28);
-   if(!m.glasses&&fault>400)g+=line(retina,y+H+400*slope,x+fault,y,grey,2,'6 5');
-  }
-  g+=dot(m.glasses?840:x+fault,y,6,red);
-  m.status=m.glasses?'Fokus på näthinnan':fault>400?'Fokus bakom näthinnan':'Fokus framför näthinnan';
-  return g
- }
  function spectrum(m){
   let g='',nm=m.wave;
   const color=n=>`hsl(${Math.max(0,275-(n-400)*.99)} 94% 41%)`;
   for(let n=400;n<700;n++)g+=path(`M${50+3*(700-n)} 332v34`,color(n),4);
   const pts=Array.from({length:501},(_,n)=>[2*n,162+94*Math.sin(2*n*2*Math.PI/(nm*.4))]);
   const x=50+(700-nm)*3;
-  g+=path('M'+pts.join(' L'),color(nm),5)+label(50,401,'700 nm','start')+label(950,401,'400 nm','end');
+  g+='<g data-drag="wave" data-wave="yes">'+path('M'+pts.join(' L'),color(nm),5)+path('M'+pts.join(' L'),'transparent',35)+'</g>'+label(50,401,'700 nm','start')+label(950,401,'400 nm','end');
   g+=handle('wave',x,349,'Våglängd i nanometer',nm,400,700);
-  m.status=`Våglängd ${nm} nm`;
+  m.status=`Dra i vågen. Våglängd ${nm} nm`;
   return g
  }
- function atom(m){
-  const n=m.level;
-  let g=line(130,318,830,318,grey,4)+line(130,89,830,89,grey,4)+label(130,57,'Högre energinivå','start')+label(130,362,'Lägre energinivå','start');
-  g+=dot(452,n===1?89:318,19,teal)+label(490,n===1?71:300,'Elektron','start');
-  if(n)g+=ray(452,n===1?285:122,452,n===1?122:285,orange);
-  if(n===2){
-   const pts=Array.from({length:321},(_,i)=>[510+i,210+Math.sin(i/9)*22]);
-   g+=path('M'+pts.join(' L'),red,4,'none','class="beam" pathLength="1"')+label(693,170,'En foton');
-  }
-  m.status=['Grundtillstånd','Exciterat tillstånd','Atomen sänder ut ljus'][n];
-  return g
- }
- const types={glas:glass,plan:boundary,bryt:boundary,total:boundary,spegel:focus,lins:focus,sprid:focus,skarm:focus,bild:imageAt,narsyn:eye,oversyn:eye,farg:spectrum,atom};
+ /*DEMONSTRATIONER*/
+ const types={glas:glass,plan:boundary,samman:boundary,bryt:boundary,total:boundary,spegel:focus,lins:focus,sprid:focus,skarm:focus,farg:spectrum};
  return function mount(root,mode){
-  const m={mode,positive:mode!=='sprid',angle:mode==='total'?43:40,pair:mode==='total'?'Vatten–Luft':'Luft–Glas',f:mode==='skarm'?24:mode==='bild'?14:20,u:36,d:15,level:0,wave:530,glasses:false};
+  const m={mode,positive:mode!=='sprid',step:0,angle:mode==='total'?43:mode==='plan'?45:40,pair:mode==='total'?'Vatten–Luft':'Luft–Glas',f:mode==='skarm'?24:20,d:15,wave:530};
   m.radius=300;m.height=68;
   const media=['Luft–Glas','Glas–Luft','Luft–Vatten','Vatten–Luft','Vatten–Glas','Glas–Vatten'];
   const select=options=>'<select aria-label="Material i ljusets riktning">'+options.map(k=>`<option ${k===m.pair?'selected':''}>${k}</option>`).join('')+'</select>';
-  const switchable=['spegel','lins','sprid','bild'].includes(mode);
-  root.innerHTML=`<svg viewBox="0 0 1000 420" aria-label="${esc(root.parentElement.parentElement.querySelector('h2').textContent)}"></svg><div class="controls">${['bryt','total'].includes(mode)?select(media):switchable||types[mode]===eye||mode==='atom'?'<button></button>':''}<output></output></div>`;
+  const switchable=['spegel','lins','sprid'].includes(mode);
+  root.innerHTML=`<svg viewBox="0 0 1000 420" aria-label="${esc(root.parentElement.parentElement.querySelector('h2').textContent)}"></svg><div class="controls">${['bryt','total'].includes(mode)?select(media):switchable||mode==='plan'?'<button></button>':''}<output></output></div>`;
   const svg=root.querySelector('svg'),btn=root.querySelector('button'),sel=root.querySelector('select');
-  const getHandle=k=>svg.querySelector('[data-drag="'+k+'"]');
+  root.onclick=e=>e.stopPropagation();
+  if(!types[mode])return demonstration(root,mode);
+  const getHandle=k=>svg.querySelector('[role=slider][data-drag="'+k+'"]');
   function paint(){
    const key=document.activeElement?.dataset.drag;
    svg.innerHTML=types[mode](m);
    if(key)getHandle(key)?.focus({preventScroll:true});
    root.querySelector('output').textContent=m.status;
-   if(btn)btn.textContent=mode==='atom'?['Tillför energi','Släpp ut en foton','Börja om'][m.level]:types[mode]===eye?(m.glasses?'Ta av glasögonen':'Sätt på glasögonen'):
-    (mode==='spegel'?(m.positive?'Konkav':'Konvex')+' spegel':(m.positive?'Konvex':'Konkav')+' lins')+' ⇄';
+   if(mode==='plan')btn.textContent=['Starta genomgång','Visa normalen','Visa infallsvinkeln','Visa reflektionen','Visa reflektionsvinkeln','Jämför vinklarna','Börja om'][m.step]||'Börja om';
+   else if(btn)btn.textContent=(mode==='spegel'?(m.positive?'Konkav':'Konvex')+' spegel':(m.positive?'Konvex':'Konkav')+' lins')+' ⇄';
   }
-  if(btn)btn.onclick=()=>{if(mode==='atom')m.level=(m.level+1)%3;else if(types[mode]===eye)m.glasses=!m.glasses;else m.positive=!m.positive;paint();btn.blur()};
+  if(btn)btn.onclick=()=>{
+   if(mode==='plan'){if(m.step<6)action?.();else while(undo?.());}
+   else{m.positive=!m.positive;paint()}
+   btn.blur()
+  };
   if(sel)sel.onchange=()=>{m.pair=sel.value;paint();sel.blur()};
-  let key=null;
+  let key=null,anchor;
   function set(k,value){
-   const el=getHandle(k),step=k==='d'?10:1;
+   const el=getHandle(k),step=['d','angle'].includes(k)?10:1;
    m[k]=clamp(Math.round(value*step)/step,+el.getAttribute('aria-valuemin'),+el.getAttribute('aria-valuemax'));paint()
   }
   svg.onpointerdown=e=>{
    key=e.target.closest('[data-drag]')?.dataset.drag;
    if(!key)return;
+   if(e.target.closest('[data-wave]')){
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    anchor={x:p.x,y:p.y,wave:m.wave};
+   }else anchor=null;
    e.preventDefault();root.classList.add('moving');svg.setPointerCapture(e.pointerId)
   };
   svg.onpointermove=e=>{
@@ -192,8 +163,8 @@ const optikLab=(()=>{
    const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
    const origin=mode==='spegel'?(m.positive?790:620):500;
    const B=Math.max(150,x-415),s=B+80/3;
-   set(key,{height:210-y,radius:(s+Math.sqrt(s*s-4*B*80/6))/2,angle:Math.atan2(500-x,(mode==='plan'?329:210)-y)/rad,
-    f:Math.abs(x-origin)/10,u:(500-x)/10,d:(x-300)/10,wave:700-(x-50)/3}[key]);
+   set(key,{height:210-y,radius:(s+Math.sqrt(s*s-4*B*80/6))/2,angle:Math.atan2(Math.max(0,500-x),['plan','samman'].includes(mode)?339-y:(['Vatten–Luft','Glas–Luft','Vatten–Glas'].includes(m.pair)?y-210:210-y))/rad,
+    f:Math.abs(x-origin)/10,d:(x-300)/10,wave:anchor?anchor.wave+(x-anchor.x)*.8+(anchor.y-y)*.5:700-(x-50)/3}[key]);
   };
   svg.onlostpointercapture=()=>{key=null};
   // Behåll statiska strålar efter ett drag, även om CSS-klassen tas bort.
@@ -203,9 +174,10 @@ const optikLab=(()=>{
    const k=e.target.dataset.drag;if(!k||!e.key.startsWith('Arrow'))return;
    e.preventDefault();e.stopPropagation();
    let dir=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1;
-   if(['ArrowLeft','ArrowRight'].includes(e.key)&&(['wave','u','angle'].includes(k)||(k==='f'&&(mode==='spegel')===m.positive)))dir=-dir;
-   root.classList.add('moving');set(k,m[k]+dir*(k==='d'?.1:1));finish()
+   if(['ArrowLeft','ArrowRight'].includes(e.key)&&(['wave','angle'].includes(k)||(k==='f'&&(mode==='spegel')===m.positive)))dir=-dir;
+   root.classList.add('moving');set(k,m[k]+dir*(['d','angle'].includes(k)?(e.shiftKey?1:.1):1));finish()
   };
-  root.onclick=e=>e.stopPropagation();paint();
+  paint();
+  return {step(n){if(mode==='plan'){m.step=n;paint()}else if(mode==='spegel'&&m.positive!==(n===0)){m.positive=n===0;paint()}}};
  };
 })();
