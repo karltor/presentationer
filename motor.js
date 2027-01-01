@@ -20,6 +20,8 @@ function previous(){if(current&&!undo?.()&&i>0){i--;render()}}
 function edit(){
  const base=current.slides[i],s={...base,...saved()};
  const labels={title:'Rubrik',text:'Text',note:'Lärarstöd',url:'Länk',one:'Första området',two:'Andra området',three:'Tredje området',sub:'Underrubrik',idea:'Första tanken',test:'Andra tanken'};
+ if(base.rows)labels.tableText='Tabell (avskilj kolumner med |)';
+ if(current.id==='optik')labels.text='Text (ny rad för nästa klick, **fetstil** för anteckningar)';
  $('fields').replaceChildren();
  for(const [k,name] of Object.entries(labels)){
  if(!(k in base))continue;
@@ -53,6 +55,8 @@ $('screen').onclick=e=>{if(!current||e.target.closest('button,input,select,a,lab
 };
 document.onkeydown=e=>{
  if(!current||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(current.id==='optik' && e.target.closest('.experiment, #op-jump') &&
+    ([' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)))return;
  if(reading&&['e','l'].includes(e.key))return;
  if(e.target.matches('input,select')&&e.key.startsWith('Arrow'))return;
  const fn=({ArrowRight:forward,PageDown:forward,' ':forward,ArrowLeft:previous,PageUp:previous,f:$('full').onclick,e:edit,l:$('notes').onclick})[e.key];

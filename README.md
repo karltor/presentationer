@@ -43,3 +43,13 @@ Knappen återanvänder fliken som öppnats av presentationen så länge Chrome t
 Välj Kopiera bildlänk i presentationsläget. En länk som #fysik7/av öppnar den aktuella bilden med miniatyrer och synlig navigering. Numrerade länkar som #fysik7/5 fungerar också. Länken använder bildens id för att tåla omflyttningar. Lokala ändringar följer inte med länken.
 
 Förnya miniatyrerna när bilder ändras med node bygg.cjs, node miniatyrer.cjs och node bygg.cjs igen. Kör node bildtest.cjs för att prova elevvyn. Miniatyrerna använder Chrome, Playwright och sharp.
+
+## Optik för årskurs 9
+
+[Starta arbetsområdet](https://karltor.github.io/Administrativa-Verktyg/Presentationer.html#optik). Öppna Avsnitt vid överkanten för att gå direkt till en lektion. Klicka i den vita ytan eller använd högerpil för att visa nästa rad. Vänsterpil backar ett steg. Dra i de turkosa punkterna eller markera en punkt med Tab och använd piltangenterna. Sidned och Sidupp fungerar även när punkten är markerad.
+
+E öppnar redigering. Ny rad ger ett klicksteg och **dubbla asterisker** markerar anteckningstext. Redigera mätvärden med lodrätt streck mellan kolumner. L visar lärarstöd, inklusive förklaringar och exempel på svar. Övningsvärdena är konstruerade för diskussion inför ett skriftligt digitalt labbprov.
+
+[Glaslinsen](https://karltor.github.io/Administrativa-Verktyg/Presentationer.html#optik/glaslins) använder Snells lag vid två sfäriska ytor och visar den första reflexen. F avser strålar nära axeln. Övriga linsbilder använder tunnlinsmodellen och speglarna har parabolisk profil. Strålarnas färg och tjocklek markerar vägen, inte ljusets intensitet. Ögat är en förenklad modell med en enda brytande lins. Underlag finns i lärarstödet.
+
+Optik-presentation.pptx är källa till bildmaterialet i optik-bilder.json, inklusive de båda animerade GIF-filerna. Bildnycklarna följer numreringen i ppt/media. Bygget bäddar in bilderna och simuleringarna. Externa filmer och kartor öppnas separat. Kör node bygg.cjs och node optiktest.cjs för att prova simuleringar, klicksteg, redigering, miniatyrer och olika skärmformat.

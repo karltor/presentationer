@@ -1,0 +1,77 @@
+/* Optik använder scenens vanliga helskärmsläge och elevvy. */
+.present #screen section.optik{background:#fff;--ink:#112f46;--sea:#006b70;color:var(--ink);padding:4vh 5vw;overflow:hidden}
+.optik #body{font-size:min(2.7vw,4.7vh);font-weight:400;line-height:1.22;letter-spacing:-.02em}
+.present #screen .optik h2{font-size:min(4.5vw,7.6vh);line-height:1.08;font-weight:450;letter-spacing:-.045em;margin:0 auto 2vh}
+.optik .words{max-width:37em;margin:auto;white-space:pre-line;text-wrap:balance}
+.optik .words div+div{margin-top:.55em}
+.optik strong{font-weight:730;color:var(--ink)}
+.optik .wait{visibility:hidden}
+.optik .shown{animation:op-in .34s ease-out}
+.present #screen .optik.chapter h2{font-size:min(8vw,13vh);margin:0}
+.optik.chapter #body:empty{display:none}
+.present #screen .optik.split{display:grid;grid-template-columns:42% 54%;grid-template-rows:1fr auto auto 1fr;gap:0 4%;text-align:left}
+.present #screen .optik.split h2{grid-area:2/1;text-align:left;width:100%;margin:0 0 4vh}
+.optik.split #body{display:contents}
+.optik.split .words{grid-area:3/1;margin:0;font-size:min(2.6vw,4.6vh);text-wrap:pretty}
+.optik.split .media{grid-area:1/2/-1/3;height:85vh}
+.optik .media{display:flex;align-items:center;justify-content:center;gap:2vw;min-width:0;margin:auto;width:100%}
+.optik .media img{width:100%;height:100%;min-width:0;object-fit:contain;display:block}
+.optik .media img+img,.optik .media img:has(+img){width:48%}
+.optik .media a{padding:0;background:transparent;height:100%;max-width:100%;display:block}
+.optik .media a:hover{outline:3px solid var(--sea)}
+.optik .media+.words:not(:empty){margin-top:2.5vh}
+.optik.wide .media{height:58vh}
+.optik.wide:has(.words div:nth-child(3)) .media{height:48vh}
+.optik.wide:has(.words div:nth-child(2)) .words{font-size:min(2.45vw,4vh)}
+.optik .media img.bulb{background:#10273c;max-height:72vh}
+.optik .words div+a{margin-top:1em}
+.present #screen .optik.lab{padding-block:2vh}
+.optik.lab #body .words{max-width:39em}
+.optik .experiment svg text{font-family:"Segoe UI",sans-serif}
+.optik .experiment .beam{pointer-events:none}
+@media(min-aspect-ratio:2/1){.optik.split .media{height:74vh}}
+
+.optik.wide .media:last-child{height:73vh}
+.present #screen .optik.opening{padding:0 0 0 9vw;grid-template-columns:34% 62%;gap:0 4%}
+.present #screen .optik.opening h2{font-size:min(12vw,20vh);letter-spacing:-.065em;margin-bottom:2vh}
+.optik.opening .media{height:100dvh;align-items:end}
+.optik.opening .media img{object-position:center bottom}
+.optik.opening .words{color:var(--sea);font-size:min(2.6vw,4.8vh);margin:0!important}
+.optik .experiment{width:min(90vw,131vh);margin:auto}
+.present .optik .experiment svg{width:100%;max-height:none;aspect-ratio:1000/420;margin:auto;overflow:hidden;touch-action:none;user-select:none}
+.optik .experiment svg text{font-size:22px;letter-spacing:0;fill:#123851;font-weight:500!important;paint-order:stroke;stroke:#ffffffef;stroke-width:5;stroke-linejoin:round}
+.optik .experiment [data-drag]{cursor:grab;outline:none}
+.optik .experiment [data-drag]:focus-visible circle:last-child{stroke:#d04d10;stroke-width:4}
+.optik .experiment.moving [data-drag]{cursor:grabbing}
+.optik .controls{display:flex;align-items:center;justify-content:center;gap:1.2em;min-height:6vh;color:var(--sea);font-size:min(1.7vw,3.1vh);font-variant-numeric:tabular-nums;letter-spacing:0}
+.optik .controls button,.optik .controls select{font-weight:500;background:#e5f3f2;color:#03565b;font-size:inherit;border-radius:.5em;padding:.35em .8em}
+.optik .controls output{white-space:pre-line}
+.optik .controls input{background:none}
+.optik.lab .words{font-size:min(2.45vw,4.1vh);margin-top:2vh}
+.optik .experiment .beam{stroke-dasharray:1;animation:op-ray .55s both ease-out}
+.optik .experiment .direction{animation:op-tip .1s both ease-out;pointer-events:none}
+@keyframes op-tip{from{opacity:0}}
+.optik .moving .beam,.optik .moving .direction{animation:none}
+.optik .results{margin:2.5vh auto 5vh;border-collapse:collapse;font-size:min(2.6vw,4.5vh);font-variant-numeric:tabular-nums}
+.optik .results td,.optik .results th{padding:.44em 1em;text-align:center;border-bottom:1px solid #b5cace}
+.optik .results th{font-weight:450;color:var(--sea);background:#edf6f6}
+.optik .results th:first-child,.optik .results td:first-child{text-align:left}
+.optik .words a{display:inline-block;font-size:.74em;font-weight:450;padding:.4em .8em;color:var(--sea);background:#e5f3f2}
+#op-menu{max-height:86dvh;overflow:auto;background:white;width:min(560px,92vw)}
+#op-menu button{display:block;width:100%;text-align:left;margin:.32em 0;font-weight:450}
+#op-menu button[aria-current]{background:#006b70;color:white}
+@keyframes op-in{from{opacity:0;translate:0 .24em}}
+@keyframes op-ray{from{stroke-dashoffset:1}}
+@media(prefers-reduced-motion:no-preference){.optik #body,.optik h2,.optik.split .media,.optik.split .words{animation:op-in .31s ease-out}}
+@media(prefers-reduced-motion:reduce){.optik *{animation:none!important;transition:none!important}}
+@media(max-aspect-ratio: 1/1){
+ .present #screen section.optik.split{display:flex;text-align:center;padding:3vh 4vw}
+ .present #screen .optik.split h2,.present #screen .optik h2{font-size:6.7vw;text-align:center;margin:0 auto 3vh}
+ .optik.split #body{display:block}
+ .optik.split .media,.optik.wide .media,.optik.wide .media:last-child{height:43vh}
+ .optik.split .words,.optik .words,.optik.lab .words,.optik.opening .words{font-size:min(4.7vw,3.8vh)}
+ .optik .controls{font-size:3.4vw;flex-wrap:wrap;gap:.45em}
+ .optik .results{font-size:3.4vw}
+ .optik .results td,.optik .results th{padding:.45em}
+ .optik.opening .media img{object-position:center}
+}
